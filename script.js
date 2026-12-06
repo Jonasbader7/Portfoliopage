@@ -4,7 +4,7 @@
    2. Mobile Navigation (Menü auf-/zuklappen)
    3. Projektdetails auf-/zuklappen
    4. GreenRoute-Live-Vorschau erst auf Klick laden
-   5. Neuste GitHub-Repositories laden (fetch)
+   5. Daten von der GitHub-API (alle Seiten, Sprachen pro Repo, Zwischenspeicher)
    6. Kontaktformular prüfen und über Web3Forms senden
    7. Jahr und Ortszeit Bern im Footer, Bilder weich einblenden
    8. Kopfzeile, Lesefortschritt und aktiver Menüpunkt
@@ -12,6 +12,7 @@
   10. Werdegang als Zeitachse
   11. Projekt Transparenz: der Tresor
   12. Bilder vergrössern
+  13. Diagramm «Woraus meine Projekte bestehen» (D3.js)
    ========================================================= */
 
 
@@ -38,7 +39,12 @@ const texteDe = {
     "vault.stampOpen": "Vorschau freigegeben",
     "vault.heartbeat": "Zuletzt daran gearbeitet: {zeit}",
     "zoom.open": "Bild vergrössern",
-    "zoom.close": "Schliessen"
+    "zoom.close": "Schliessen",
+    "chart.loading": "Daten werden von GitHub geladen …",
+    "chart.meta": "{repos} Projekte · {sprachen} Sprachen · {groesse} Code · aktualisiert {zeit}",
+    "chart.other": "Andere",
+    "chart.error": "GitHub ist gerade nicht erreichbar. Das Diagramm erscheint beim nächsten Besuch.",
+    "chart.libError": "Das Diagramm konnte nicht geladen werden. Die Zahlen stehen in der Tabelle."
 };
 
 // Für die Datumsanzeige: welches Sprachformat gehört zu welcher Sprache
@@ -143,6 +149,7 @@ async function setzeSprache(sprache) {
     zeigeRepos();
     aktualisiereTresor();
     aktualisiereZoomTexte();
+    zeichneSprachDiagramm();
 }
 
 document.querySelectorAll(".lang-switch button").forEach(function (knopf) {
@@ -248,95 +255,150 @@ liveButton.addEventListener("click", function () {
 });
 
 
-/* ---------- 5. Neuste GitHub-Repositories ---------- */
-let repos = null;       // geladene Liste, null = noch am Laden
-let repoFehler = false; // true, wenn die API nicht erreichbar war
-let transparenzStand = null; // letzter Push im Repo Projekt-Transparenz (für den Tresor, Teil 11)
+/* ---------- 5. Daten von der GitHub-API ---------- */
+// Eine Abfrage-Runde liefert die Daten für drei Stellen: die Liste in der Seitenleiste,
+// den Tresor (Teil 11) und das Diagramm «Woraus meine Projekte bestehen» (Teil 13).
+// 1. Alle Repositories laden, Seite für Seite (Pagination über den Link-Header)
+// 2. Für jedes Repository mit Code die Sprachen abfragen, alle Anfragen parallel
+// 3. Beides zu einer Liste kombinieren und eine Stunde im Browser zwischenspeichern
+let githubDaten = null;   // { zeit, repos: [...], transparenz }, null = noch am Laden
+let githubFehler = false; // true, wenn die API nicht erreichbar war und kein Zwischenspeicher da ist
 
-// Ohne Anmeldung erlaubt die GitHub-API nur 60 Abfragen pro Stunde und IP-Adresse.
-// Damit die Liste auch in einem gemeinsamen Netz (z. B. bei einer Präsentation) erscheint,
-// wird die Antwort eine Stunde im Browser zwischengespeichert.
-// «-v3»: neuer Name, damit ältere Zwischenspeicher (ohne Transparenz-Stand) nicht mehr gelten.
-const REPO_CACHE_KEY = "github-repos-v3";
-const REPO_CACHE_MS = 60 * 60 * 1000;
+const GITHUB_BENUTZER = "Jonasbader7";
 
-// Repositories, die nicht in der Liste erscheinen sollen: Hausaufgaben und das Profil-README
+// Ohne Anmeldung erlaubt die GitHub-API nur 60 Abfragen pro Stunde und IP-Adresse. Eine Runde
+// braucht etwa sieben (1 Liste + 1 pro Repo mit Code). Damit alles auch in einem gemeinsamen Netz
+// (z. B. bei einer Präsentation) erscheint, wird das Ergebnis eine Stunde zwischengespeichert.
+// «-v4»: neuer Aufbau (mit Sprachen), deshalb ein neuer Name; der alte Speicher wird gelöscht.
+const GITHUB_CACHE_KEY = "github-daten-v4";
+const GITHUB_CACHE_MS = 60 * 60 * 1000;
+
+// Repositories, die nicht erscheinen sollen: Hausaufgaben und das Profil-README
 // (das Repo mit dem eigenen Benutzernamen zeigt GitHub oben auf der Profilseite an)
 const REPOS_AUSGEBLENDET = ["EMPR_HW1", "Jonasbader7"];
 
-function leseRepoCache() {
+function leseGithubCache() {
     try {
-        const roh = localStorage.getItem(REPO_CACHE_KEY);
-        return roh ? JSON.parse(roh) : null; // { zeit: ..., liste: [...] }
+        localStorage.removeItem("github-repos-v3"); // Speicher der früheren Version aufräumen
+        const roh = localStorage.getItem(GITHUB_CACHE_KEY);
+        return roh ? JSON.parse(roh) : null;
     } catch (fehler) {
         return null; // localStorage blockiert oder Inhalt beschädigt
     }
 }
 
-function schreibeRepoCache(liste, transparenz) {
+function schreibeGithubCache(daten) {
     try {
-        localStorage.setItem(REPO_CACHE_KEY, JSON.stringify({ zeit: Date.now(), liste: liste, transparenz: transparenz }));
+        localStorage.setItem(GITHUB_CACHE_KEY, JSON.stringify(daten));
     } catch (fehler) {
-        // nicht gespeichert, die Liste wird beim nächsten Besuch neu geladen
+        // nicht gespeichert, die Daten werden beim nächsten Besuch neu geladen
     }
 }
 
-async function ladeRepos() {
-    const cache = leseRepoCache();
+// Adresse der nächsten Seite aus dem Link-Header lesen, z. B.
+// <https://api.github.com/user/123/repos?per_page=100&page=2>; rel="next", <…>; rel="last"
+function naechsteSeite(linkHeader) {
+    if (!linkHeader) return null;
+    const treffer = linkHeader.match(/<([^>]+)>;\s*rel="next"/);
+    return treffer ? treffer[1] : null;
+}
 
-    // 1. Frischer Zwischenspeicher: gar keine Anfrage an GitHub
-    if (cache && Date.now() - cache.zeit < REPO_CACHE_MS) {
-        repos = cache.liste;
-        transparenzStand = cache.transparenz || null;
-        zeigeRepos();
-        aktualisiereTresor();
-        return;
-    }
-
-    // 2. Sonst bei GitHub nachfragen
-    const url = "https://api.github.com/users/Jonasbader7/repos?sort=pushed&per_page=10";
-    try {
-        const antwort = await fetch(url);
+// Eine Liste der GitHub-API vollständig laden. GitHub liefert höchstens 100 Einträge pro Seite
+// und nennt die nächste Seite im Link-Header. Höchstens 10 Seiten, damit nie eine Endlosschleife entsteht.
+async function holeAlleSeiten(url) {
+    const eintraege = [];
+    let adresse = url;
+    for (let seite = 0; adresse && seite < 10; seite++) {
+        const antwort = await fetch(adresse, { headers: { "Accept": "application/vnd.github+json" } });
         if (!antwort.ok) {
             throw new Error("HTTP " + antwort.status);
         }
-        const alle = await antwort.json();
-        // Nur eigene Repos (keine Forks, nichts Ausgeblendetes), die neusten drei.
-        // Gespeichert werden nur die drei Felder, die die Liste braucht.
-        repos = alle
-            .filter(function (repo) { return !repo.fork && !REPOS_AUSGEBLENDET.includes(repo.name); })
-            .slice(0, 3)
-            .map(function (repo) {
-                return { name: repo.name, html_url: repo.html_url, pushed_at: repo.pushed_at };
-            });
-        const transparenz = alle.find(function (repo) { return repo.name === "Projekt-Transparenz"; });
-        transparenzStand = transparenz ? transparenz.pushed_at : null;
-        schreibeRepoCache(repos, transparenzStand);
-    } catch (fehler) {
-        // 3. GitHub nicht erreichbar (offline, API-Limit): lieber eine ältere Liste als keine
-        if (cache) {
-            repos = cache.liste;
-            transparenzStand = cache.transparenz || null;
-        } else {
-            repoFehler = true;
+        eintraege.push.apply(eintraege, await antwort.json());
+        adresse = naechsteSeite(antwort.headers.get("Link"));
+    }
+    return eintraege;
+}
+
+async function holeSprachen(repo) {
+    // Repos ohne erkannte Sprache enthalten nur Text (README): keine Anfrage nötig
+    if (!repo.language) return {};
+    const antwort = await fetch(repo.languages_url, { headers: { "Accept": "application/vnd.github+json" } });
+    if (!antwort.ok) {
+        throw new Error("HTTP " + antwort.status);
+    }
+    return antwort.json(); // { "Python": 708162, "HTML": 278945, … } in Bytes
+}
+
+async function holeGithubDaten() {
+    const alle = await holeAlleSeiten(
+        "https://api.github.com/users/" + GITHUB_BENUTZER + "/repos?per_page=100&sort=pushed"
+    );
+    const eigene = alle.filter(function (repo) {
+        return !repo.fork && !REPOS_AUSGEBLENDET.includes(repo.name);
+    });
+    // Datenkombination: Liste und Sprachen zusammenführen. Promise.all schickt alle Anfragen
+    // gleichzeitig ab; schlägt eine fehl, gilt die ganze Runde als fehlgeschlagen.
+    const sprachen = await Promise.all(eigene.map(holeSprachen));
+
+    const transparenz = alle.find(function (repo) { return repo.name === "Projekt-Transparenz"; });
+    // Gespeichert wird nur, was die Seite braucht
+    return {
+        zeit: Date.now(),
+        transparenz: transparenz ? transparenz.pushed_at : null,
+        repos: eigene.map(function (repo, i) {
+            return { name: repo.name, html_url: repo.html_url, pushed_at: repo.pushed_at, sprachen: sprachen[i] };
+        })
+    };
+}
+
+async function ladeGithub() {
+    const cache = leseGithubCache();
+
+    // 1. Frischer Zwischenspeicher: gar keine Anfrage an GitHub
+    if (cache && Date.now() - cache.zeit < GITHUB_CACHE_MS) {
+        githubDaten = cache;
+    } else {
+        // 2. Sonst bei GitHub nachfragen
+        try {
+            githubDaten = await holeGithubDaten();
+            schreibeGithubCache(githubDaten);
+        } catch (fehler) {
+            // 3. GitHub nicht erreichbar (offline, API-Limit): lieber ältere Daten als keine
+            if (cache) {
+                githubDaten = cache;
+            } else {
+                githubFehler = true;
+            }
         }
     }
     zeigeRepos();
     aktualisiereTresor();
+    zeichneSprachDiagramm();
 }
 
-// Liste in der aktuellen Sprache anzeigen (wird auch beim Sprachwechsel aufgerufen)
+// Letzter Push im Repo Projekt-Transparenz (für den Tresor, Teil 11)
+function transparenzStand() {
+    return githubDaten ? githubDaten.transparenz : null;
+}
+
+// Seitenleiste: die drei zuletzt bearbeiteten Repositories in der aktuellen Sprache
+// (wird auch beim Sprachwechsel aufgerufen)
 function zeigeRepos() {
     const liste = document.querySelector("#repo-liste");
-    if (repos === null && !repoFehler) {
+    if (githubDaten === null && !githubFehler) {
         return; // lädt noch, Platzhalter bleibt stehen
     }
     liste.innerHTML = "";
 
-    if (repoFehler || repos.length === 0) {
+    const repos = githubFehler ? [] : githubDaten.repos
+        .slice()
+        .sort(function (a, b) { return new Date(b.pushed_at) - new Date(a.pushed_at); })
+        .slice(0, 3);
+
+    if (repos.length === 0) {
         const li = document.createElement("li");
         li.className = "muted";
-        li.textContent = repoFehler ? t("repo.error") : t("repo.empty");
+        li.textContent = githubFehler ? t("repo.error") : t("repo.empty");
         liste.append(li);
         return;
     }
@@ -563,7 +625,7 @@ if (!wenigBewegung && "IntersectionObserver" in window) {
     }, { rootMargin: "0px 0px -8% 0px" });
 
     const kandidaten = document.querySelectorAll(
-        "main > section > h2, #profile p, .about-subtitle, .project-card, .section-label, .work-item, .vault, .timeline, .section-intro, .skill-card, .sidebar, .contact-form"
+        "main > section > h2, #profile p, .about-subtitle, .project-card, .section-label, .work-item, .vault, .timeline, .section-intro, .skill-card, .code-chart, .sidebar, .contact-form"
     );
     kandidaten.forEach(function (el) {
         // Was schon sichtbar ist, bleibt sichtbar (kein Aufblitzen beim Laden)
@@ -788,11 +850,12 @@ function aktualisiereTresor() {
     }
 
     const puls = tresor.querySelector(".vault-heartbeat");
-    if (transparenzStand) {
-        puls.textContent = t("vault.heartbeat").replace("{zeit}", relativeZeit(transparenzStand));
+    const stand = transparenzStand();
+    if (stand) {
+        puls.textContent = t("vault.heartbeat").replace("{zeit}", relativeZeit(stand));
         puls.hidden = false;
         // Pulsierender Punkt nur, wenn in den letzten zwei Wochen wirklich daran gearbeitet wurde
-        tresor.classList.toggle("is-active", Date.now() - new Date(transparenzStand) < 14 * 86400000);
+        tresor.classList.toggle("is-active", Date.now() - new Date(stand) < 14 * 86400000);
     }
 }
 
@@ -874,6 +937,464 @@ if (typeof lightbox.showModal === "function") {
 }
 
 
+/* ---------- 13. Diagramm «Woraus meine Projekte bestehen» (D3.js) ---------- */
+// Pro Repository ein Balken für 100 % des Codes, aufgeteilt nach Sprache (Bytes laut GitHub, Teil 5).
+// D3.js rechnet die Anteile (d3.stack), die Positionen (Skalen) und bindet die Daten an die
+// SVG-Elemente (Data-Join): Ändern sich Daten, Sprache oder Breite, passt D3 dieselben Elemente an.
+// D3 ist gross (280 KB) und wird deshalb erst geladen, wenn das Diagramm fast im Bild ist.
+// Die Tabelle darunter kommt ohne D3 aus: Sie bleibt, falls die Bibliothek nicht lädt.
+const diagramm = document.querySelector("#code-chart");
+
+const D3_URL = "https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js";
+// Subresource Integrity: Der Browser führt die Datei nur aus, wenn ihr Hash stimmt. Ein
+// manipuliertes CDN könnte so keinen fremden Code einschleusen (OWASP A08, Integrität).
+const D3_SRI = "sha256-kSERCY6plQOm9JZzYdK73J2/WM+cZ4yOJ+WwLRoH8ME=";
+
+// Feste Reihenfolge und feste Farbe pro Sprache: Die Farbe gehört zur Sprache, nie zum Rang.
+// Die Reihenfolge ist so gewählt, dass nebeneinanderliegende Farben auch bei Rot-Grün-Schwäche
+// klar verschieden bleiben (mit einem Farbprüfer gemessen, hell und dunkel). Die Farben selbst
+// stehen als --lang-… im CSS. Alle übrigen Sprachen (z. B. PowerShell, Jinja) zählen als «Andere».
+const SPRACHEN = ["Python", "HTML", "JavaScript", "TypeScript", "Vue", "CSS", "R"];
+const ANDERE = "Andere";
+const HELLE_FARBEN = ["CSS"]; // auf Gelb ist dunkle Schrift besser lesbar als weisse
+
+let d3Status = "wartet";      // "wartet" | "laedt" | "bereit" | "fehler"
+let diagrammAnimiert = false; // nur das erste Zeichnen wird animiert
+let angeheftet = null;        // per Klick auf die Legende hervorgehobene Sprache
+let letzteBreite = 0;
+
+function ladeD3() {
+    return new Promise(function (aufgeloest, abgelehnt) {
+        const skript = document.createElement("script");
+        skript.src = D3_URL;
+        skript.integrity = D3_SRI;
+        skript.crossOrigin = "anonymous";
+        skript.onload = function () { aufgeloest(window.d3); };
+        skript.onerror = function () { abgelehnt(new Error("D3 nicht ladbar")); };
+        document.head.append(skript);
+    });
+}
+
+function starteD3() {
+    if (d3Status !== "wartet") return;
+    d3Status = "laedt";
+    ladeD3()
+        .then(function () { d3Status = "bereit"; })
+        .catch(function () { d3Status = "fehler"; })
+        .finally(zeichneSprachDiagramm);
+}
+
+function sprachName(schluessel) {
+    return schluessel === ANDERE ? t("chart.other") : schluessel;
+}
+
+function sprachFarbe(schluessel) {
+    return "var(--lang-" + schluessel.toLowerCase() + ")";
+}
+
+function formatiereAnteil(anteil) {
+    const format = new Intl.NumberFormat(dezimalformat[aktuelleSprache], { style: "percent", maximumFractionDigits: 0 });
+    return anteil < 0.01 ? "< " + format.format(0.01) : format.format(anteil);
+}
+
+function formatiereGroesse(bytes) {
+    const mb = bytes >= 1e6;
+    return new Intl.NumberFormat(dezimalformat[aktuelleSprache], {
+        style: "unit",
+        unit: mb ? "megabyte" : "kilobyte",
+        unitDisplay: "short",
+        maximumFractionDigits: mb ? 1 : 0
+    }).format(mb ? bytes / 1e6 : bytes / 1e3);
+}
+
+// Aus den GitHub-Daten (Teil 5) eine Zeile pro Repository machen: Bytes pro Sprache,
+// kleine Sprachen unter «Andere» zusammengefasst, nur Repos mit Code, grösstes zuerst
+function bereiteDiagrammDaten() {
+    return githubDaten.repos
+        .map(function (repo) {
+            const zeile = { name: repo.name, url: repo.html_url, total: 0, andere: [], details: [] };
+            SPRACHEN.concat(ANDERE).forEach(function (sprache) { zeile[sprache] = 0; });
+            Object.entries(repo.sprachen || {}).forEach(function (eintrag) {
+                const sprache = eintrag[0];
+                const bytes = eintrag[1];
+                const gruppe = SPRACHEN.includes(sprache) ? sprache : ANDERE;
+                zeile[gruppe] += bytes;
+                zeile.total += bytes;
+                if (gruppe === ANDERE) zeile.andere.push(sprache);
+                zeile.details.push({ sprache: sprache, bytes: bytes });
+            });
+            zeile.details.sort(function (a, b) { return b.bytes - a.bytes; });
+            return zeile;
+        })
+        .filter(function (zeile) { return zeile.total > 0; })
+        .sort(function (a, b) { return b.total - a.total; });
+}
+
+// Tabellenansicht: alle Sprachen einzeln, auch die unter «Andere». Reines DOM, ohne D3.
+function zeichneTabelle(zeilen) {
+    const tabelle = diagramm.querySelector(".chart-table table");
+    tabelle.querySelectorAll("tbody").forEach(function (alt) { alt.remove(); });
+    zeilen.forEach(function (zeile) {
+        const gruppe = document.createElement("tbody"); // eine Gruppe pro Repository
+        zeile.details.forEach(function (teil, i) {
+            const tr = document.createElement("tr");
+            if (i === 0) {
+                const kopf = document.createElement("th");
+                kopf.scope = "rowgroup";
+                kopf.rowSpan = zeile.details.length;
+                kopf.textContent = zeile.name; // textContent: Namen von aussen nie als HTML
+                tr.append(kopf);
+            }
+            [teil.sprache, formatiereGroesse(teil.bytes), formatiereAnteil(teil.bytes / zeile.total)]
+                .forEach(function (wert, j) {
+                    const zelle = document.createElement("td");
+                    zelle.textContent = wert;
+                    if (j > 0) zelle.className = "num";
+                    tr.append(zelle);
+                });
+            gruppe.append(tr);
+        });
+        tabelle.append(gruppe);
+    });
+}
+
+// Eine Sprache in allen Balken hervorheben (null = alle normal)
+function hebeHervor(sprache) {
+    const auswahl = d3.select(diagramm);
+    auswahl.selectAll(".chart-seg, .chart-label").classed("is-dim", function (teil) {
+        return sprache !== null && teil.sprache !== sprache;
+    });
+    auswahl.selectAll(".chart-legend button").attr("aria-pressed", function (s) { return s === angeheftet; });
+}
+
+function zeichneLegende(schluessel) {
+    d3.select(diagramm).select(".chart-legend")
+        .selectAll("li")
+        .data(schluessel, function (s) { return s; })
+        .join(function (neu) {
+            const li = neu.append("li");
+            const knopf = li.append("button").attr("type", "button");
+            knopf.append("span").attr("class", "chart-swatch").attr("aria-hidden", "true");
+            knopf.append("span").attr("class", "chart-legend-name");
+            knopf
+                .on("pointerenter focus", function (event, s) { hebeHervor(s); })
+                .on("pointerleave blur", function () { hebeHervor(angeheftet); })
+                .on("click", function (event, s) {
+                    angeheftet = angeheftet === s ? null : s; // zweiter Klick löst wieder
+                    hebeHervor(angeheftet);
+                });
+            return li;
+        })
+        .order()
+        .call(function (li) {
+            li.select(".chart-swatch").style("background", sprachFarbe);
+            li.select(".chart-legend-name").text(sprachName);
+            li.select("button").attr("aria-pressed", function (s) { return s === angeheftet; });
+        });
+}
+
+// Tooltip: ein HTML-Kästchen über dem Diagramm mit allen Teilen eines Balkens
+function holeTooltip() {
+    let kaestchen = diagramm.querySelector(".chart-tooltip");
+    if (!kaestchen) {
+        kaestchen = document.createElement("div");
+        kaestchen.className = "chart-tooltip";
+        kaestchen.hidden = true;
+        kaestchen.setAttribute("aria-hidden", "true"); // Screenreader bekommen dasselbe über aria-label
+        diagramm.querySelector(".chart-plot").append(kaestchen);
+    }
+    return kaestchen;
+}
+
+function zeigeTooltip(zeile, aktiv, px, py) {
+    const kaestchen = holeTooltip();
+    const titel = document.createElement("p");
+    const name = document.createElement("strong");
+    name.textContent = zeile.name;
+    titel.append(name, " · " + formatiereGroesse(zeile.total));
+
+    const liste = document.createElement("ul");
+    zeile.teile.forEach(function (teil) {
+        const li = document.createElement("li");
+        li.classList.toggle("is-active", teil.sprache === aktiv);
+        const farbe = document.createElement("span");
+        farbe.className = "chart-swatch";
+        farbe.style.background = sprachFarbe(teil.sprache);
+        const sprache = document.createElement("span");
+        sprache.textContent = teil.sprache === ANDERE
+            ? sprachName(ANDERE) + " (" + zeile.andere.join(", ") + ")"
+            : teil.sprache;
+        const groesse = document.createElement("span");
+        groesse.className = "num";
+        groesse.textContent = formatiereGroesse(teil.bytes);
+        const anteil = document.createElement("span");
+        anteil.className = "num";
+        anteil.textContent = formatiereAnteil(teil.bis - teil.von);
+        li.append(farbe, sprache, groesse, anteil);
+        liste.append(li);
+    });
+    kaestchen.replaceChildren(titel, liste);
+    kaestchen.hidden = false;
+
+    // Über dem Zeiger anzeigen, seitlich nie über den Rand des Diagramms hinaus
+    const flaeche = kaestchen.parentElement;
+    const links = Math.max(0, Math.min(px - kaestchen.offsetWidth / 2, flaeche.clientWidth - kaestchen.offsetWidth));
+    let oben = py - kaestchen.offsetHeight - 14;
+    if (oben + flaeche.getBoundingClientRect().top < 70) {
+        oben = py + 22; // zu nah an der Kopfzeile: darunter anzeigen
+    }
+    kaestchen.style.left = links + "px";
+    kaestchen.style.top = oben + "px";
+}
+
+function versteckeTooltip() {
+    const kaestchen = diagramm && diagramm.querySelector(".chart-tooltip");
+    if (kaestchen) kaestchen.hidden = true;
+}
+
+// Zu lange Repo-Namen mit «…» kürzen, damit sie nicht in den Balken ragen
+function kuerzeText(textElement, maxBreite) {
+    let text = textElement.textContent;
+    while (text.length > 4 && textElement.getComputedTextLength() > maxBreite) {
+        text = text.slice(0, -1);
+        textElement.textContent = text + "…";
+    }
+}
+
+function zeichneBalken(zeilen, schluessel) {
+    const flaeche = diagramm.querySelector(".chart-plot");
+    const breite = flaeche.clientWidth;
+    if (!breite) return;
+    letzteBreite = breite;
+
+    // Ab 560 px: Name links, Balken in der Mitte, Grösse rechts. Schmaler: Name und Grösse über dem Balken.
+    const schmal = breite < 560;
+    const BALKEN = 28;
+    const kopf = schmal ? 24 : 0;
+    const abstand = schmal ? 20 : 14;
+    const zeilenHoehe = kopf + BALKEN + abstand;
+    const links = schmal ? 0 : Math.min(200, Math.round(breite * 0.27));
+    const rechts = schmal ? breite : breite - 80;
+    const x = d3.scaleLinear().domain([0, 1]).range([links, rechts]);
+
+    // d3.stack rechnet pro Sprache und Repo Anfang und Ende; stackOffsetExpand macht jeden Balken 100 %
+    const stapel = d3.stack().keys(schluessel).offset(d3.stackOffsetExpand)(zeilen);
+    zeilen.forEach(function (zeile, i) {
+        zeile.teile = [];
+        stapel.forEach(function (serie) {
+            const von = serie[i][0];
+            const bis = serie[i][1];
+            if (bis - von > 0) {
+                zeile.teile.push({ sprache: serie.key, von: von, bis: bis, bytes: zeile[serie.key], zeile: zeile });
+            }
+        });
+    });
+
+    // 2 px Lücke zwischen den Teilen, aussen bündig
+    function teilX(teil) {
+        return x(teil.von) + (teil.von > 0 ? 1 : 0);
+    }
+    function teilBreite(teil) {
+        const luecke = (teil.von > 0 ? 1 : 0) + (teil.bis < 1 - 1e-9 ? 1 : 0);
+        return Math.max(0, x(teil.bis) - x(teil.von) - luecke);
+    }
+
+    const skelett = flaeche.querySelector(".chart-skeleton");
+    if (skelett) skelett.remove();
+    diagramm.classList.add("is-drawn");
+
+    // viewBox: Wird die Fläche schmaler, skaliert das SVG sofort mit (nie breiter als der Platz),
+    // bis der ResizeObserver unten es für die neue Breite neu zeichnet
+    const hoehe = zeilen.length * zeilenHoehe - abstand;
+    const svg = d3.select(flaeche).selectAll("svg")
+        .data([null])
+        .join("svg")
+        .attr("viewBox", "0 0 " + breite + " " + hoehe)
+        .attr("width", breite)
+        .attr("height", hoehe)
+        .attr("aria-labelledby", "code-chart-title");
+
+    const animiert = !diagrammAnimiert && !wenigBewegung;
+    diagrammAnimiert = true;
+    versteckeTooltip();
+
+    // Data-Join: eine Gruppe pro Repository (Schlüssel = Name)
+    const reihen = svg.selectAll("g.chart-row")
+        .data(zeilen, function (zeile) { return zeile.name; })
+        .join(function (neu) {
+            const g = neu.append("g").attr("class", "chart-row");
+            g.append("a").attr("class", "chart-name").append("text");
+            g.append("text").attr("class", "chart-size");
+            g.append("g").attr("class", "chart-bar").attr("tabindex", 0).attr("role", "img");
+            return g;
+        })
+        .attr("transform", function (zeile, i) { return "translate(0," + i * zeilenHoehe + ")"; });
+
+    const textY = schmal ? 16 : BALKEN / 2;
+    reihen.select(".chart-size")
+        .attr("x", breite)
+        .attr("y", textY)
+        .attr("dy", schmal ? null : "0.35em")
+        .text(function (zeile) { return formatiereGroesse(zeile.total); });
+
+    reihen.select(".chart-name")
+        .attr("href", function (zeile) { return zeile.url; })
+        .attr("aria-label", function (zeile) { return zeile.name; })
+        .select("text")
+        .attr("x", 0)
+        .attr("y", textY)
+        .attr("dy", schmal ? null : "0.35em")
+        .text(function (zeile) { return zeile.name; })
+        .each(function () { kuerzeText(this, schmal ? breite - 90 : links - 14); });
+
+    const balken = reihen.select(".chart-bar")
+        .attr("transform", "translate(0," + kopf + ")")
+        .attr("aria-label", function (zeile) {
+            return zeile.name + ": " + zeile.teile.map(function (teil) {
+                return sprachName(teil.sprache) + " " + formatiereAnteil(teil.bis - teil.von);
+            }).join(", ");
+        });
+
+    // Data-Join: ein Rechteck pro Sprache und Repository (Schlüssel = Sprache)
+    const teile = balken.selectAll("rect.chart-seg")
+        .data(function (zeile) { return zeile.teile; }, function (teil) { return teil.sprache; })
+        .join("rect")
+        .attr("class", "chart-seg")
+        .attr("y", 0)
+        .attr("height", BALKEN)
+        .attr("rx", 4)
+        .style("fill", function (teil) { return sprachFarbe(teil.sprache); });
+
+    if (animiert) {
+        // Balken wachsen von links, Zeile für Zeile leicht versetzt
+        teile.attr("x", x(0)).attr("width", 0)
+            .transition()
+            .duration(700)
+            .delay(function (teil) { return zeilen.indexOf(teil.zeile) * 90; })
+            .ease(d3.easeCubicOut)
+            .attr("x", teilX)
+            .attr("width", teilBreite);
+    } else {
+        teile.interrupt().attr("x", teilX).attr("width", teilBreite);
+    }
+
+    // Anteil im Balken nur, wenn er mit Luft hineinpasst; sonst steht er im Tooltip und in der Tabelle
+    const beschriftungen = balken.selectAll("text.chart-label")
+        .data(function (zeile) { return zeile.teile; }, function (teil) { return teil.sprache; })
+        .join("text")
+        .attr("class", function (teil) { return "chart-label" + (HELLE_FARBEN.includes(teil.sprache) ? " is-hell" : ""); })
+        .attr("x", function (teil) { return teilX(teil) + 8; })
+        .attr("y", BALKEN / 2)
+        .attr("dy", "0.35em")
+        .text(function (teil) { return formatiereAnteil(teil.bis - teil.von); })
+        .attr("display", null)
+        .attr("display", function (teil) {
+            return this.getComputedTextLength() + 16 <= teilBreite(teil) ? null : "none";
+        });
+
+    if (animiert) {
+        beschriftungen.style("opacity", 0)
+            .transition()
+            .duration(300)
+            .delay(function (teil) { return zeilen.indexOf(teil.zeile) * 90 + 550; })
+            .style("opacity", 1)
+            .on("end interrupt", function () { this.style.opacity = ""; }); // danach gilt wieder das CSS (Hervorheben)
+    }
+
+    // Tooltip: Maus über einem Teil, Tippen auf dem Handy oder Tastaturfokus auf dem Balken
+    balken
+        .on("pointermove pointerdown", function (event, zeile) {
+            const ziel = event.target.classList.contains("chart-seg") ? d3.select(event.target).datum().sprache : null;
+            const punkt = d3.pointer(event, flaeche);
+            zeigeTooltip(zeile, ziel, punkt[0], punkt[1]);
+        })
+        .on("pointerleave", function (event) {
+            if (event.pointerType !== "touch") versteckeTooltip();
+        })
+        .on("focus", function (event, zeile) {
+            zeigeTooltip(zeile, null, x(0.5), zeilen.indexOf(zeile) * zeilenHoehe + kopf);
+        })
+        .on("blur", versteckeTooltip);
+
+    hebeHervor(angeheftet);
+}
+
+// Einstieg: wird aufgerufen, wenn GitHub-Daten oder D3 da sind, bei Sprachwechsel und neuer Breite
+function zeichneSprachDiagramm() {
+    if (!diagramm) return;
+    const meta = diagramm.querySelector(".chart-meta");
+
+    if (githubFehler) {
+        meta.textContent = t("chart.error");
+        diagramm.classList.add("is-error");
+        return;
+    }
+    if (githubDaten === null) {
+        meta.textContent = t("chart.loading");
+        return;
+    }
+
+    const zeilen = bereiteDiagrammDaten();
+    const alleSprachen = new Set();
+    let summe = 0;
+    zeilen.forEach(function (zeile) {
+        summe += zeile.total;
+        zeile.details.forEach(function (teil) { alleSprachen.add(teil.sprache); });
+    });
+    meta.textContent = t("chart.meta")
+        .replace("{repos}", zeilen.length)
+        .replace("{sprachen}", alleSprachen.size)
+        .replace("{groesse}", formatiereGroesse(summe))
+        .replace("{zeit}", relativeZeit(githubDaten.zeit));
+
+    zeichneTabelle(zeilen);
+
+    if (d3Status === "fehler") {
+        // Ohne D3 kein Diagramm, aber die Zahlen bleiben lesbar
+        diagramm.classList.add("is-fallback");
+        diagramm.querySelector(".chart-fallback").textContent = t("chart.libError");
+        diagramm.querySelector(".chart-table").open = true;
+        return;
+    }
+    if (d3Status !== "bereit") return;
+
+    const schluessel = SPRACHEN.concat(ANDERE).filter(function (sprache) {
+        return zeilen.some(function (zeile) { return zeile[sprache] > 0; });
+    });
+    zeichneLegende(schluessel);
+    zeichneBalken(zeilen, schluessel);
+}
+
+if (diagramm) {
+    // Tippen ausserhalb eines Balkens schliesst den Tooltip (Handy)
+    document.addEventListener("pointerdown", function (event) {
+        if (!event.target.closest || !event.target.closest(".chart-bar")) versteckeTooltip();
+    });
+
+    // D3 erst laden, wenn das Diagramm weniger als 400 px vom Sichtfeld entfernt ist
+    if ("IntersectionObserver" in window) {
+        const d3Beobachter = new IntersectionObserver(function (eintraege) {
+            if (eintraege.some(function (eintrag) { return eintrag.isIntersecting; })) {
+                d3Beobachter.disconnect();
+                starteD3();
+            }
+        }, { rootMargin: "400px 0px" });
+        d3Beobachter.observe(diagramm);
+    } else {
+        starteD3();
+    }
+
+    // Neue Breite (Fenster drehen, vergrössern): neu zeichnen, ohne Animation.
+    // Der ResizeObserver meldet höchstens einmal pro Bild; neu gezeichnet wird nur bei neuer Breite.
+    if ("ResizeObserver" in window) {
+        new ResizeObserver(function () {
+            const breite = diagramm.querySelector(".chart-plot").clientWidth;
+            if (d3Status === "bereit" && breite !== letzteBreite) zeichneSprachDiagramm();
+        }).observe(diagramm.querySelector(".chart-plot"));
+    }
+}
+
+
 /* ---------- Start ---------- */
-ladeRepos();
+ladeGithub();
 setzeSprache(startSprache());

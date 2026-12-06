@@ -1324,6 +1324,330 @@ main > section > h2::before {
     letter-spacing: 0.06em;
 }
 
+/* ---------- Diagramm «Woraus meine Projekte bestehen» (D3, script.js Teil 13) ----------
+   Eine Farbe pro Sprache, fest zugeordnet. Hell und dunkel sind eigene, geprüfte Stufen
+   derselben Farbtöne (nicht einfach umgekehrt). Text trägt nie die Datenfarbe. */
+.code-chart {
+    --lang-python: #257de0;
+    --lang-html: #f47230;
+    --lang-javascript: #00b894;
+    --lang-typescript: #6a4ce2;
+    --lang-vue: #008a17;
+    --lang-css: #f2a600;
+    --lang-r: #ee7fac;
+    --lang-andere: #8a9099;
+    --chart-label-hell: #0b0b0b;
+
+    position: relative;
+    margin: 1.25rem 0 0;
+    padding: 1.5rem;
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius);
+}
+
+@media (prefers-color-scheme: dark) {
+    .code-chart {
+        --lang-python: #338ced;
+        --lang-html: #e76624;
+        --lang-javascript: #00a888;
+        --lang-typescript: #9887ef;
+        --lang-vue: #0aac23;
+        --lang-css: #d28e05;
+        --lang-r: #e24d8b;
+        --lang-andere: #737a82;
+    }
+}
+
+.chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.chart-head h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+}
+
+.chart-meta,
+.chart-plot text,
+.chart-table summary {
+    font-family: var(--font-mono);
+}
+
+.chart-meta {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    letter-spacing: 0.02em;
+}
+
+/* Legende: Knöpfe, die eine Sprache in allen Balken hervorheben */
+.chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 1rem 0 1.1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.chart-legend button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2rem;
+    padding: 0.25rem 0.7rem 0.25rem 0.55rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-text-soft);
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.chart-legend button[aria-pressed="true"] {
+    border-color: var(--color-accent);
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+}
+
+.chart-swatch {
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 3px;
+}
+
+/* Zeichenfläche: Höhe vorab reservieren, solange D3 und die Daten laden (kein Springen) */
+.chart-plot {
+    position: relative;
+    min-height: 21rem; /* schmal: Name über dem Balken, fünf Zeilen */
+}
+
+@media (min-width: 48em) {
+    .chart-plot {
+        min-height: 13rem;
+    }
+}
+
+/* Sobald gezeichnet, bestimmt das SVG die Höhe */
+.code-chart.is-drawn .chart-plot {
+    min-height: 0;
+}
+
+.chart-plot svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.chart-skeleton {
+    display: grid;
+    gap: 14px;
+}
+
+.chart-skeleton span {
+    height: 28px;
+    border-radius: 4px;
+    background: var(--color-card-2);
+    animation: skelett 1.4s ease-in-out infinite alternate;
+}
+
+.chart-skeleton span:nth-child(2n) {
+    width: 82%;
+}
+
+@keyframes skelett {
+    to {
+        opacity: 0.45;
+    }
+}
+
+.chart-name text {
+    fill: var(--color-text);
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    font-weight: 550;
+}
+
+.chart-name:hover text,
+.chart-name:focus-visible text {
+    fill: var(--color-accent);
+    text-decoration: underline;
+}
+
+.chart-size {
+    fill: var(--color-muted);
+    font-size: 0.78rem;
+    text-anchor: end;
+}
+
+.chart-seg {
+    transition: opacity 0.2s;
+}
+
+.chart-label {
+    fill: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    pointer-events: none;
+    transition: opacity 0.2s;
+}
+
+.chart-label.is-hell {
+    fill: var(--chart-label-hell);
+}
+
+.chart-seg.is-dim,
+.chart-label.is-dim {
+    opacity: 0.2;
+}
+
+.chart-bar {
+    cursor: default;
+}
+
+.chart-bar:focus {
+    outline: none;
+}
+
+.chart-bar:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+}
+
+/* Tooltip über dem Balken */
+.chart-tooltip {
+    position: absolute;
+    z-index: 5;
+    min-width: 14rem;
+    max-width: min(20rem, 100%);
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-s);
+    background: var(--color-card);
+    box-shadow: var(--shadow-hover);
+    color: var(--color-text-soft);
+    font-size: 0.82rem;
+    line-height: 1.4;
+    pointer-events: none;
+}
+
+.chart-tooltip p {
+    margin: 0 0 0.4rem;
+    color: var(--color-muted);
+}
+
+.chart-tooltip strong {
+    color: var(--color-text);
+}
+
+.chart-tooltip ul {
+    display: grid;
+    gap: 0.2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.chart-tooltip li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.chart-tooltip li.is-active {
+    color: var(--color-text);
+    font-weight: 650;
+}
+
+.code-chart .num {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.chart-caption {
+    margin: 1rem 0 0;
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+/* Ohne D3 (Bibliothek nicht ladbar): Hinweis und Tabelle statt Diagramm */
+.chart-fallback {
+    display: none;
+    margin: 0;
+    color: var(--color-text-soft);
+}
+
+.code-chart.is-fallback .chart-fallback {
+    display: block;
+}
+
+.code-chart.is-fallback .chart-plot,
+.code-chart.is-fallback .chart-legend,
+.code-chart.is-error .chart-plot {
+    display: none;
+}
+
+/* Tabellenansicht */
+.chart-table {
+    margin-top: 0.75rem;
+}
+
+.chart-table summary {
+    width: fit-content;
+    color: var(--color-accent);
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.table-scroll {
+    overflow-x: auto;
+    margin-top: 0.75rem;
+}
+
+.chart-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.chart-table th,
+.chart-table td {
+    padding: 0.35rem 0.6rem 0.35rem 0;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    vertical-align: top;
+}
+
+.chart-table thead th {
+    color: var(--color-muted);
+    font-weight: 500;
+}
+
+.chart-table tbody th {
+    color: var(--color-text);
+    font-weight: 550;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chart-skeleton span {
+        animation: none;
+    }
+}
+
 /* Weitere Arbeiten: kompakte Liste statt Karten (Handy untereinander, ab Tablet zweispaltig) */
 .section-label {
     margin: 3.5rem 0 0.5rem;

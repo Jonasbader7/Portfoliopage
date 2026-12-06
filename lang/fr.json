@@ -74,6 +74,20 @@
     "skills.bi": "Data analytics et BI",
     "skills.methUse": "<span>À voir dans</span> GreenRoute, 2sports, TrainCast, Unia AI Assistant, Freddy",
 
+    "chart.title": "De quoi sont faits mes projets",
+    "chart.legendAria": "Mettre un langage en évidence",
+    "chart.caption": "Langages de programmation par dépôt public, part du code en octets. Les données sont chargées en direct depuis l’API GitHub.",
+    "chart.table": "Afficher les données sous forme de tableau",
+    "chart.colRepo": "Projet",
+    "chart.colLang": "Langage",
+    "chart.colSize": "Taille",
+    "chart.colShare": "Part",
+    "chart.loading": "Chargement des données depuis GitHub …",
+    "chart.meta": "{repos} projets · {sprachen} langages · {groesse} de code · mis à jour {zeit}",
+    "chart.other": "Autres",
+    "chart.error": "GitHub n’est pas joignable pour le moment. Le graphique apparaîtra lors de votre prochaine visite.",
+    "chart.libError": "Le graphique n’a pas pu être chargé. Les chiffres figurent dans le tableau.",
+
     "projects.title": "Projets",
     "projects.more": "Autres travaux",
 

@@ -691,6 +691,40 @@
                             TrainCast, Unia AI Assistant, Freddy</p>
                     </li>
                 </ul>
+
+                <!-- Woraus meine Projekte bestehen: Sprachen pro Repository, live von der GitHub-API.
+                     D3.js zeichnet die Balken (script.js, Teil 13). Das Skelett hält den Platz frei,
+                     damit nichts springt; die Tabelle funktioniert auch ohne D3. -->
+                <figure class="code-chart" id="code-chart" aria-labelledby="code-chart-title">
+                    <figcaption class="chart-head">
+                        <h3 id="code-chart-title" data-i18n="chart.title">Woraus meine Projekte bestehen</h3>
+                        <p class="chart-meta" aria-live="polite">Daten von GitHub</p>
+                    </figcaption>
+                    <ul class="chart-legend" aria-label="Sprache hervorheben" data-i18n-aria="chart.legendAria"></ul>
+                    <div class="chart-plot">
+                        <div class="chart-skeleton" aria-hidden="true">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <p class="chart-fallback"></p>
+                    <p class="chart-caption" data-i18n="chart.caption">Programmiersprachen pro öffentlichem Repository,
+                        Anteil am Code in Bytes. Die Daten kommen beim Laden live von der GitHub-API.</p>
+                    <details class="chart-table">
+                        <summary data-i18n="chart.table">Daten als Tabelle anzeigen</summary>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" data-i18n="chart.colRepo">Projekt</th>
+                                        <th scope="col" data-i18n="chart.colLang">Sprache</th>
+                                        <th scope="col" class="num" data-i18n="chart.colSize">Grösse</th>
+                                        <th scope="col" class="num" data-i18n="chart.colShare">Anteil</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </details>
+                </figure>
             </section>
 
 
