@@ -71,7 +71,14 @@
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
+    /* Runde Flaggen als kleine SVGs (Sprachumschalter, Sprachenliste, Footer).
+       Deutsch = Schweiz, weil die Seite in Schweizer Hochdeutsch (de-CH) geschrieben ist. */
+    --flagge-ch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23da291c' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23fff' d='M13.25 7.5h5.5v5.75h5.75v5.5h-5.75v5.75h-5.5v-5.75H7.5v-5.5h5.75z'/%3E%3C/svg%3E");
+    --flagge-gb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='15 0 30 30'%3E%3CclipPath id='t'%3E%3Cpath d='M30 15h30v15zv15H0zH0V0zV0h30z'/%3E%3C/clipPath%3E%3Cpath fill='%23012169' d='M0 0h60v30H0z'/%3E%3Cpath stroke='%23fff' stroke-width='6' d='M0 0l60 30m0-30L0 30'/%3E%3Cpath stroke='%23c8102e' stroke-width='4' clip-path='url(%23t)' d='M0 0l60 30m0-30L0 30'/%3E%3Cpath stroke='%23fff' stroke-width='10' d='M30 0v30M0 15h60'/%3E%3Cpath stroke='%23c8102e' stroke-width='6' d='M30 0v30M0 15h60'/%3E%3C/svg%3E");
+    --flagge-fr: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 3'%3E%3Cpath fill='%23002654' d='M0 0h1v3H0z'/%3E%3Cpath fill='%23fff' d='M1 0h1v3H1z'/%3E%3Cpath fill='%23ce1126' d='M2 0h1v3H2z'/%3E%3C/svg%3E");
+
     color-scheme: light dark;
+    accent-color: var(--color-accent); /* Checkboxen, Fortschrittsbalken usw. in Petrol */
 }
 
 /* Dunkler Modus: folgt der Einstellung des Geräts */
@@ -106,6 +113,7 @@ html {
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem; /* Anker landen nicht unter der festen Kopfzeile */
     -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-line-strong) var(--color-bg); /* Scrollbalken in den Seitenfarben */
 }
 
 body {
@@ -139,15 +147,42 @@ strong {
     font-weight: 600;
 }
 
+/* Unterstreichung zuerst zart, beim Überfahren in voller Farbe */
 a {
     color: var(--color-accent);
     text-underline-offset: 0.2em;
     text-decoration-thickness: 1px;
-    transition: color 0.2s;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    transition: color 0.2s, text-decoration-color 0.2s;
 }
 
 a:hover {
     color: var(--color-accent-dark);
+    text-decoration-color: currentColor;
+}
+
+/* Schreibmarke in Formularfeldern in Akzentfarbe */
+input,
+textarea {
+    caret-color: var(--color-accent);
+}
+
+/* Bilder, die noch laden, blenden weich ein (Klasse von script.js, Teil 7) */
+img {
+    transition: opacity 0.6s var(--ease);
+}
+
+img.is-loading {
+    opacity: 0;
+}
+
+/* Handy: lange deutsche Wörter in schmalen Spalten sauber trennen */
+@media (max-width: 30em) {
+    main p {
+        -webkit-hyphens: auto;
+        hyphens: auto;
+        hyphenate-limit-chars: 8 4 3;
+    }
 }
 
 ::selection {
@@ -220,7 +255,7 @@ img {
     z-index: 60;
     width: 100%;
     height: 2px;
-    background: var(--color-accent);
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 15%, transparent), var(--color-accent));
     transform: scaleX(var(--progress, 0));
     transform-origin: left;
     pointer-events: none;
@@ -277,9 +312,31 @@ img {
     transform: scale(0.94);
 }
 
-/* Sprachumschalter: Segment-Schalter (Flexbox) */
+/* ---------- Runde Flaggen ----------
+   Jede Klasse wählt ihre Flagge; das Zeichnen übernimmt die jeweilige ::before-Regel. */
+.flag-ch,
+.lang-switch [data-lang="de"] {
+    --flagge: var(--flagge-ch);
+}
+
+.flag-gb,
+.lang-switch [data-lang="en"] {
+    --flagge: var(--flagge-gb);
+}
+
+.flag-fr,
+.lang-switch [data-lang="fr"] {
+    --flagge: var(--flagge-fr);
+}
+
+/* Sprachumschalter: Segment-Schalter (Grid: drei gleich breite Felder).
+   Die dunkle Markierung ist ein eigenes Element (::before) und gleitet zur aktiven Sprache. */
 .lang-switch {
-    display: flex;
+    --pos: 0;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 2px;
     padding: 3px;
     border: 1px solid var(--color-line);
@@ -287,9 +344,40 @@ img {
     background: var(--color-card);
 }
 
+.lang-switch:has([data-lang="en"][aria-pressed="true"]) {
+    --pos: 1;
+}
+
+.lang-switch:has([data-lang="fr"][aria-pressed="true"]) {
+    --pos: 2;
+}
+
+.lang-switch::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc((100% - 10px) / 3); /* Breite minus Innenabstand (2 × 3px) und Lücken (2 × 2px) */
+    border-radius: 999px;
+    background: var(--color-text);
+    box-shadow: 0 1px 3px rgba(18, 20, 23, 0.18);
+    transform: translateX(calc(var(--pos) * (100% + 2px)));
+}
+
+/* Gleiten nur bei echter Bedienung, nicht beim Laden einer gespeicherten Sprache */
+.lang-switch:hover::before,
+.lang-switch:focus-within::before {
+    transition: transform 0.5s var(--ease-spring);
+}
+
 .lang-switch button {
-    min-width: 2.25rem;
-    padding: 0.3rem 0.55rem;
+    position: relative; /* über der Markierung */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.6rem 0.3rem 0.45rem;
     border: 0;
     border-radius: 999px;
     background: none;
@@ -297,12 +385,33 @@ img {
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 600;
+    line-height: 1.2;
     cursor: pointer;
-    transition: background-color 0.25s var(--ease), color 0.25s, transform 0.2s var(--ease-spring);
+    transition: color 0.3s var(--ease), transform 0.2s var(--ease-spring);
+}
+
+/* Flagge: nicht aktiv leicht entsättigt, damit der Schalter ruhig bleibt */
+.lang-switch button::before {
+    content: "";
+    flex: none;
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 50%;
+    background: var(--flagge) center / cover;
+    box-shadow: inset 0 0 0 1px rgba(18, 20, 23, 0.14);
+    filter: saturate(0.35);
+    opacity: 0.7;
+    transition: filter 0.3s var(--ease), opacity 0.3s var(--ease), transform 0.4s var(--ease-spring);
 }
 
 .lang-switch button:hover {
     color: var(--color-text);
+}
+
+.lang-switch button:hover::before {
+    filter: none;
+    opacity: 1;
+    transform: scale(1.08);
 }
 
 .lang-switch button:active {
@@ -311,8 +420,12 @@ img {
 
 /* Aktive Sprache: am Attribut aria-pressed erkennbar */
 .lang-switch button[aria-pressed="true"] {
-    background: var(--color-text);
     color: var(--color-bg);
+}
+
+.lang-switch button[aria-pressed="true"]::before {
+    filter: none;
+    opacity: 1;
 }
 
 /* Handy: Menüknopf ganz rechts, Sprachumschalter davor */
@@ -679,6 +792,34 @@ img {
     font-size: 0.95rem;
 }
 
+/* Sprachen mit kleiner runder Flagge */
+.lang-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.95rem;
+}
+
+.lang-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.lang-list li::before,
+.footer-ort::before {
+    content: "";
+    flex: none;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: var(--flagge) center / cover;
+    box-shadow: inset 0 0 0 1px rgba(18, 20, 23, 0.12);
+}
+
 .sidebar section + section {
     margin-top: 1.5rem;
     padding-top: 1.5rem;
@@ -797,6 +938,10 @@ main > section > h2::before {
     font-size: 0.85rem;
 }
 
+.plain-list span {
+    font-variant-numeric: tabular-nums; /* Daten untereinander gleich breit */
+}
+
 
 /* ---------- Projektkarten ---------- */
 .project-list {
@@ -877,7 +1022,7 @@ main > section > h2::before {
     aspect-ratio: 16 / 10;
     object-fit: cover;
     object-position: top;
-    transition: transform 0.8s var(--ease);
+    transition: transform 0.8s var(--ease), opacity 0.6s var(--ease);
 }
 
 .project-meta {
@@ -1301,6 +1446,17 @@ main > section > h2::before {
 
 .project-details li + li {
     margin-top: 0.35rem;
+}
+
+/* Aufzählungszeichen und Nummern in Akzentfarbe, Nummern in Monospace */
+.project-details li::marker {
+    color: var(--color-accent);
+}
+
+.project-details ol > li::marker {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    font-weight: 600;
 }
 
 /* Code-Begriffe im Fliesstext */
@@ -2159,22 +2315,52 @@ html:has(.lightbox[open]) {
 
 
 /* ---------- Footer ---------- */
+/* Eine Linie, darunter drei Angaben: Handy untereinander, ab Tablet in einer Zeile */
 .site-footer {
-    max-width: var(--max-width);
-    margin: 0 auto;
-    padding: 2rem var(--gutter) 2.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem 1.75rem;
+    /* gleiche Spalte wie der Inhalt: Seitenbreite minus Rand, höchstens --max-width minus Rand */
+    width: calc(min(100%, var(--max-width)) - 2 * var(--gutter));
+    margin: 2rem auto 0;
+    padding: 1.5rem 0 2.5rem;
+    border-top: 1px solid var(--color-line);
     color: var(--color-muted);
     font-size: 0.85rem;
 }
 
 .site-footer p {
     margin: 0;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--color-line);
 }
 
 .site-footer a {
     color: var(--color-text);
+}
+
+/* Ortszeit Bern: kleine Schweizer Flagge, Uhrzeit in Monospace */
+.footer-ort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.footer-ort::before {
+    width: 0.8rem;
+    height: 0.8rem;
+}
+
+.footer-ort time {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-soft);
+}
+
+@media (min-width: 48em) {
+    .site-footer .footer-ort {
+        margin-left: auto; /* schiebt Ortszeit und Datenschutz nach rechts */
+    }
 }
 
 

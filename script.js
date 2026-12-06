@@ -6,7 +6,7 @@
    4. GreenRoute-Live-Vorschau erst auf Klick laden
    5. Neuste GitHub-Repositories laden (fetch)
    6. Kontaktformular prüfen und über Web3Forms senden
-   7. Jahr im Footer
+   7. Jahr und Ortszeit Bern im Footer, Bilder weich einblenden
    8. Kopfzeile, Lesefortschritt und aktiver Menüpunkt
    9. Inhalte beim Scrollen einblenden
   10. Werdegang als Zeitachse
@@ -463,8 +463,33 @@ formular.addEventListener("submit", async function (event) {
 });
 
 
-/* ---------- 7. Jahr im Footer ---------- */
+/* ---------- 7. Jahr und Ortszeit Bern im Footer ---------- */
 document.querySelector("#year").textContent = new Date().getFullYear();
+
+const bernZeit = document.querySelector("#bern-zeit");
+const bernFormat = new Intl.DateTimeFormat("de-CH", {
+    timeZone: "Europe/Zurich",
+    hour: "2-digit",
+    minute: "2-digit"
+});
+
+function zeigeBernZeit() {
+    const jetzt = new Date();
+    bernZeit.textContent = bernFormat.format(jetzt);
+    bernZeit.dateTime = jetzt.toISOString();
+    // Genau zum nächsten Minutenwechsel wieder aktualisieren
+    setTimeout(zeigeBernZeit, 60000 - (jetzt.getTime() % 60000) + 50);
+}
+zeigeBernZeit();
+
+// Bilder, die erst beim Scrollen laden, weich einblenden statt plötzlich erscheinen zu lassen
+document.querySelectorAll('img[loading="lazy"]').forEach(function (bild) {
+    if (bild.complete) return;
+    bild.classList.add("is-loading");
+    function fertig() { bild.classList.remove("is-loading"); }
+    bild.addEventListener("load", fertig, { once: true });
+    bild.addEventListener("error", fertig, { once: true });
+});
 
 
 /* ---------- 8. Kopfzeile, Lesefortschritt und aktiver Menüpunkt ---------- */
