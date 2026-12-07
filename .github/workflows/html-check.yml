@@ -1,4 +1,4 @@
-# Prüft bei jedem Push, ob index.html valides HTML ist (W3C-Validator "vnu").
+# Prüft bei jedem Push, ob index.html und 404.html valides HTML sind (W3C-Validator "vnu").
 name: HTML-Prüfung
 
 on:
@@ -18,5 +18,5 @@ jobs:
       - name: Validator installieren
         run: npm install --no-save vnu-jar@26.11.4
 
-      - name: index.html prüfen
-        run: java -jar node_modules/vnu-jar/build/dist/vnu.jar --errors-only index.html
+      - name: index.html und 404.html prüfen
+        run: java -jar node_modules/vnu-jar/build/dist/vnu.jar --errors-only index.html 404.html

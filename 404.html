@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Fehlerseite: soll nicht in Suchmaschinen erscheinen -->
+    <meta name="robots" content="noindex">
+    <title>Seite nicht gefunden | Jonas Bader</title>
+
+    <!-- GitHub Pages zeigt diese Datei für jede unbekannte Adresse unter /Portfoliopage/,
+         auch für tiefe Pfade wie /Portfoliopage/a/b. Deshalb beginnen alle Pfade mit
+         /Portfoliopage/ statt relativ zu sein. Kein JavaScript nötig. -->
+    <meta name="theme-color" content="#f5f4ef" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#0e1012" media="(prefers-color-scheme: dark)">
+    <link rel="preload" href="/Portfoliopage/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/Portfoliopage/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/Portfoliopage/styles.css">
+    <link rel="icon" href="/Portfoliopage/img/favicon.svg" type="image/svg+xml">
+</head>
+
+<body>
+
+    <header class="site-header">
+        <a href="/Portfoliopage/" class="logo" aria-label="Jonas Bader, zur Startseite">JB</a>
+    </header>
+
+    <main class="not-found">
+        <p class="not-found-code" aria-hidden="true">404</p>
+        <p class="hero-role">Fehler 404</p>
+        <h1>Diese Seite gibt es nicht.</h1>
+        <p class="not-found-text">
+            Vielleicht ist die Adresse veraltet oder hat einen Tippfehler. Auf der Startseite
+            findest du alles: Projekte, Kompetenzen und Kontakt.
+        </p>
+
+        <div class="hero-actions">
+            <a href="/Portfoliopage/" class="cta">Zur Startseite</a>
+            <a href="/Portfoliopage/#projects" class="cta cta-secondary">Projekte ansehen</a>
+        </div>
+
+        <!-- Kurz auch auf Englisch und Französisch, weil die Seite dreisprachig ist -->
+        <div class="not-found-other">
+            <p lang="en">Page not found. <a href="/Portfoliopage/">Go to the home page</a></p>
+            <p lang="fr">Page introuvable. <a href="/Portfoliopage/">Aller à la page d’accueil</a></p>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Jonas Bader · <a href="https://github.com/Jonasbader7/Portfoliopage">Code auf GitHub</a></p>
+    </footer>
+
+</body>
+
+</html>
