@@ -11,6 +11,8 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 | `index.html` | Struktur und Inhalt: Header, Hero, Seitenleiste (`aside`), Über mich mit Werdegang, Projekte und weitere Arbeiten, Kompetenzen, Kontakt, Footer |
 | `styles.css` | Gestaltung: Design-Tokens als CSS-Variablen (hell und dunkel), Flexbox, Grid mit `grid-template-areas`, Media Queries (Mobile First) |
 | `script.js` | Verhalten: Sprachwechsel, Menü, Projektdetails aufklappen, GreenRoute-Live-Vorschau, GitHub-API, Diagramm «Woraus meine Projekte bestehen» (D3.js), Formular, Lesefortschritt, aktiver Menüpunkt, Einblenden beim Scrollen, «Tresor» für Projekt Transparenz (in Arbeit) |
+| `404.html` | Fehlerseite im Seitendesign für Adressen, die es nicht gibt (GitHub Pages zeigt sie automatisch) |
+| `robots.txt`, `sitemap.xml` | Regeln für Crawler und Liste der Seiten für Suchmaschinen |
 | `lang/en.json`, `lang/fr.json` | Übersetzungen ins Englische und Französische (Deutsch steht direkt im HTML) |
 | `fonts/` | Schriften Inter, Inter Tight und JetBrains Mono als variable WOFF2-Dateien (Lizenz in `fonts/LIZENZ.md`) |
 | `img/` | Bilder als WebP (Porträt, Projekt-Screenshots), Favicon; die JPG-Originale von Porträt und GreenRoute bleiben für die Link-Vorschau |
@@ -35,7 +37,8 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 - **Reihenfolge im HTML.** Der Hauptinhalt steht vor der Seitenleiste, damit Tastatur und Screenreader ihn zuerst erreichen; auf dem Desktop setzt `grid-template-areas` die Leiste nach links.
 - **Bilder als WebP.** Gleiche Bildqualität, rund ein Viertel weniger Daten als JPG/PNG (Screenshots verlustfrei). Das Porträt gibt es in zwei Grössen: `srcset` und `sizes` lassen Handy und Tablet nur die kleine Datei laden (6 statt 41 KB), und `fetchpriority="high"` holt es als grösstes Element im Sichtfeld zuerst. Bilder weiter unten laden erst beim Scrollen (`loading="lazy"`).
 - **Link-Vorschau.** Open-Graph-Tags liefern Titel, Text und Bild, wenn der Link auf LinkedIn, WhatsApp oder Teams geteilt wird.
-- **Gefunden werden.** Titel (58 Zeichen) und Beschreibung passen in die Trefferliste von Suchmaschinen, ohne abgeschnitten zu werden. `rel="canonical"` nennt die eine gültige Adresse. Strukturierte Daten (JSON-LD, `ProfilePage` mit einer `Person` als `mainEntity`) sagen Suchmaschinen und KI-Suchen direkt, wem die Seite gehört, was die Person studiert und wo ihr Code liegt.
+- **Gefunden werden.** Titel (58 Zeichen) und Beschreibung passen in die Trefferliste von Suchmaschinen, ohne abgeschnitten zu werden. `rel="canonical"` nennt die eine gültige Adresse. Strukturierte Daten (JSON-LD, `ProfilePage` mit einer `Person` als `mainEntity`) sagen Suchmaschinen und KI-Suchen direkt, wem die Seite gehört, was die Person studiert und wo ihr Code liegt. `sitemap.xml` listet die Seiten mit Änderungsdatum; das Analytics-Dashboard und die 404-Seite tragen `noindex`.
+- **Eigene 404-Seite.** Wer eine falsche Adresse eintippt, landet nicht auf der grauen Standardseite von GitHub, sondern auf einer Seite im gleichen Design mit Weg zurück zur Startseite, kurz auch auf Englisch und Französisch. Weil GitHub Pages sie für jeden falschen Pfad zeigt, auch für tiefe wie `/Portfoliopage/a/b`, beginnen alle Pfade darin mit `/Portfoliopage/`.
 - **Drei Sprachen.** Elemente mit `data-i18n` erhalten beim Sprachwechsel den Text aus `lang/*.json`, die per `fetch()` geladen wird. Die gewählte Sprache wird im Browser gespeichert.
 - **Kontaktformular über Web3Forms.** Eine statische Seite kann keine E-Mails verschicken. Das Formular sendet die Eingaben deshalb per `fetch()` an Web3Forms, das sie per E-Mail weiterleitet. Der Zugangsschlüssel darf öffentlich sein, die Mailadresse steht nicht im Code.
 - **Sicherheit.** Text aus der GitHub-API wird mit `textContent` eingefügt, nie mit `innerHTML`. Die einzige Datei von einem fremden Server (D3 von jsDelivr) ist per `integrity`-Hash abgesichert. Ein unsichtbares Honeypot-Feld hält einfache Spam-Bots ab.
@@ -44,7 +47,7 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 
 GitHub Pages veröffentlicht den Branch `main` automatisch. Nach einem Push dauert es ein bis zwei Minuten, bis die Änderung live ist.
 
-Eine GitHub Action (`.github/workflows/html-check.yml`) prüft bei jedem Push mit dem aktuellen W3C-Validator (`vnu-jar`), ob `index.html` valides HTML ist.
+Eine GitHub Action (`.github/workflows/html-check.yml`) prüft bei jedem Push mit dem aktuellen W3C-Validator (`vnu-jar`), ob `index.html` und `404.html` valides HTML sind.
 
 ## Lokal ansehen
 
@@ -60,4 +63,5 @@ Danach http://localhost:8000 im Browser öffnen.
 
 - Web3Forms erlaubt in der Gratisversion 250 Nachrichten pro Monat.
 - Die GitHub-API erlaubt ohne Anmeldung 60 Abfragen pro Stunde und IP-Adresse. Ein Besuch ohne Zwischenspeicher braucht eine Abfrage für die Liste und eine pro Repository mit Code (zurzeit sechs). Wer die Seite zum ersten Mal öffnet, während das Limit erreicht ist, sieht einen Hinweis statt der Liste und des Diagramms.
+- Crawler lesen `robots.txt` nur im Wurzelverzeichnis einer Domain. Die Seite liegt im Unterordner `/Portfoliopage/`, deshalb wirkt die Datei erst mit einem eigenen Repository `jonasbader7.github.io` oder einer eigenen Domain. Bis dahin sorgen die `noindex`-Tags dafür, dass Dashboard und 404-Seite nicht in Suchmaschinen erscheinen, und die Sitemap kann direkt in der Google Search Console eingereicht werden.
 - D3 kommt von jsDelivr. Ist das CDN nicht erreichbar, zeigt die Seite die Zahlen als Tabelle.

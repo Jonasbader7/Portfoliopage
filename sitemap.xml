@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Seiten, die Suchmaschinen finden sollen. lastmod beim Ändern einer Seite nachführen.
+     Die Sprachen DE/EN/FR wechseln auf derselben Adresse, deshalb nur ein Eintrag pro Seite. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+    <url>
+        <loc>https://jonasbader7.github.io/Portfoliopage/</loc>
+        <lastmod>2026-12-07</lastmod>
+    </url>
+    <url>
+        <loc>https://jonasbader7.github.io/Portfoliopage/analytics/datenschutz.html</loc>
+        <lastmod>2026-11-14</lastmod>
+    </url>
+</urlset>
