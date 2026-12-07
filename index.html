@@ -812,9 +812,10 @@
     <footer class="site-footer">
         <p>&copy; <span id="year"></span> Jonas Bader · <a href="https://github.com/Jonasbader7/Portfoliopage"
                 data-i18n="footer.code">Code auf GitHub</a></p>
-        <!-- Ortszeit in Bern, jede Minute aktualisiert (script.js, Teil 7) -->
+        <!-- Ortszeit in Bern, jede Minute aktualisiert (script.js, Teil 7).
+             datetime ist nur ein Platzhalter, damit das leere Element valide ist; script.js setzt Text und Zeit. -->
         <p class="footer-ort flag-ch"><span class="visually-hidden" data-i18n="footer.localTime">Ortszeit</span>
-            Bern <time id="bern-zeit"></time></p>
+            Bern <time id="bern-zeit" datetime="00:00"></time></p>
         <p><a href="analytics/datenschutz.html" data-i18n="footer.privacy">Datenschutz &amp; Analytics</a></p>
     </footer>
 
