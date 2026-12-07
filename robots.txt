@@ -6,9 +6,9 @@
 # Hinweis: Crawler lesen robots.txt nur im Wurzelverzeichnis einer Domain
 # (https://jonasbader7.github.io/robots.txt). Diese Seite liegt im Unterordner
 # /Portfoliopage/. Wirksam wird die Datei deshalb erst mit einem eigenen Repository
-# «jonasbader7.github.io» oder einer eigenen Domain. Bis dahin schützt das Meta-Tag
-# robots=noindex im Dashboard und in 404.html; die Sitemap lässt sich direkt in der
-# Google Search Console einreichen.
+# «jonasbader7.github.io» oder einer eigenen Domain. Bis dahin hält das Meta-Tag
+# robots=noindex die 404-Seite aus den Suchergebnissen, und die Sitemap lässt sich
+# direkt in der Google Search Console einreichen.
 
 User-agent: *
 Allow: /Portfoliopage/
