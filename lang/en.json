@@ -18,7 +18,9 @@
 
     "side.aria": "Short profile",
     "side.languages": "Languages",
-    "side.languagesText": "German, English, French",
+    "side.langDe": "German",
+    "side.langEn": "English",
+    "side.langFr": "French",
     "side.outside": "Outside of studies",
     "side.outsideText": "Triathlon, floorball, climbing, piano",
     "side.github": "Recently on GitHub",
@@ -72,6 +74,20 @@
     "skills.bi": "Data analytics &amp; BI",
     "skills.methUse": "<span>Shown in</span> GreenRoute, 2sports, TrainCast, Unia AI Assistant, Freddy",
 
+    "chart.title": "What my projects are made of",
+    "chart.legendAria": "Highlight a language",
+    "chart.caption": "Programming languages per public repository, share of code in bytes. The data is loaded live from the GitHub API.",
+    "chart.table": "Show data as a table",
+    "chart.colRepo": "Project",
+    "chart.colLang": "Language",
+    "chart.colSize": "Size",
+    "chart.colShare": "Share",
+    "chart.loading": "Loading data from GitHub …",
+    "chart.meta": "{repos} projects · {sprachen} languages · {groesse} of code · updated {zeit}",
+    "chart.other": "Other",
+    "chart.error": "GitHub can’t be reached right now. The chart will appear on your next visit.",
+    "chart.libError": "The chart could not be loaded. The figures are in the table.",
+
     "projects.title": "Projects",
     "projects.more": "Further work",
 
@@ -103,7 +119,7 @@
     "bors.role": "<strong>My part:</strong> the data, the router and the web app.",
     "tag.geodata": "Geodata",
     "bors.routeAlt": "GreenRoute web app, example Liebewil underpass: car route in turquoise through the underpass, route of the large fire engine in green as a detour, travel times on the left",
-    "bors.routeCap": "Example Liebewil underpass (3.50 m): the water cannon truck is 3.66 m tall. GreenRoute sends it on the detour (green) from the start instead of following the car (turquoise) to the underpass.",
+    "bors.routeCap": "Example Liebewil underpass (3.50 m): the water cannon truck is 3.66 m tall. GreenRoute sends it on the detour (green) from the start instead of following the car (turquoise) to the underpass.",
     "bors.netAlt": "Entire GreenRoute street network, coloured by status for the large fire engine",
     "bors.netCap": "The whole network for the large fire engine: green validated, yellow unvalidated, red blocked.",
     "bors.exTitle": "Four examples from the web app",
@@ -111,9 +127,9 @@
     "bors.exCar": "Car / emergency doctor",
     "bors.exGr": "Fire engine with GreenRoute",
     "bors.exNaive": "Fire engine follows the car and turns around",
-    "bors.ex1": "Height: Liebewil underpass, 3.50 m",
-    "bors.ex2": "Weight: Reichenbachstrasse bridge, 15 t",
-    "bors.ex3": "Width: Mittelstrasse Kirchlindach, 2.9 m",
+    "bors.ex1": "Height: Liebewil underpass, 3.50 m",
+    "bors.ex2": "Weight: Reichenbachstrasse bridge, 15 t",
+    "bors.ex3": "Width: Mittelstrasse Kirchlindach, 2.9 m",
     "bors.ex4": "Turn: into Aarestrasse, Zollikofen",
     "bors.exBig": "large fire engine",
     "bors.exMid": "medium fire engine",
@@ -126,7 +142,7 @@
     "bors.s3p": "I measure the width from the official cadastral survey using cross-sections and subtract a measurement tolerance for each street edge. Each street gets one of three states per vehicle: validated, unvalidated or blocked. Routing first uses only validated streets. On top of that come height and weight limits, tight turns and the City of Bern’s roadworks.",
     "bors.s3p2": "<strong>One decision along the way:</strong> rather mark a street as “unvalidated” than promise false certainty. If there is no validated path, GreenRoute shows an alternative route, marks it and counts uncertain sections with double the time.",
     "bors.s4h": "What has been checked and what has not",
-    "bors.s4p": "<strong>Checked:</strong> the civil engineering office of the City of Bern confirmed the weight limits and the rule “at least 4 m clearance without a sign”. Where the survey data was unclear, I measured again on aerial images.",
+    "bors.s4p": "<strong>Checked:</strong> the civil engineering office of the City of Bern confirmed the weight limits and the rule “at least 4 m clearance without a sign”. Where the survey data was unclear, I measured again on aerial images.",
     "bors.s4p2": "<strong>Not checked:</strong> GreenRoute has not been tested in real operations or systematically on site. It is a prototype that is not approved for operational use.",
     "bors.s5h": "How it could continue",
     "bors.s5p": "GreenRoute can make bottlenecks for large vehicles visible in advance. Whether it saves time in real operations is still open. The next step would be to check critical spots on site.",
@@ -197,5 +213,6 @@
     "repo.error": "Currently unavailable.",
 
     "footer.privacy": "Privacy &amp; analytics",
-    "footer.code": "Code on GitHub"
+    "footer.code": "Code on GitHub",
+    "footer.localTime": "Local time"
 }

@@ -82,7 +82,8 @@
             </ul>
         </nav>
 
-        <!-- Sprachumschalter: drei Knöpfe, der aktive ist mit aria-pressed markiert -->
+        <!-- Sprachumschalter: drei Knöpfe, der aktive ist mit aria-pressed markiert.
+             Flaggen und die gleitende Markierung kommen aus dem CSS. -->
         <div class="lang-switch" role="group" aria-label="Sprache" data-i18n-aria="lang.aria">
             <button type="button" data-analytics-event="view:language_de" data-lang="de" aria-pressed="true" lang="de">DE</button>
             <button type="button" data-analytics-event="view:language_en" data-lang="en" aria-pressed="false" lang="en">EN</button>
@@ -252,8 +253,8 @@
                                         <img src="img/greenroute-s1-liebewil.webp" data-i18n-alt="bors.routeAlt"
                                             alt="GreenRoute-Web-App, Beispiel Unterführung Liebewil: Auto-Route türkis durch die Unterführung, Route der grossen Feuerwehr grün als Umweg, links die Fahrzeiten"
                                             width="800" height="500" loading="lazy" decoding="async">
-                                        <figcaption data-i18n="bors.routeCap">Beispiel Unterführung Liebewil (3,50 m): Der Wasserwerfer
-                                            ist 3,66 m hoch. GreenRoute schickt ihn von Anfang an auf den Umweg (grün) statt wie das
+                                        <figcaption data-i18n="bors.routeCap">Beispiel Unterführung Liebewil (3,50&nbsp;m): Der Wasserwerfer
+                                            ist 3,66&nbsp;m hoch. GreenRoute schickt ihn von Anfang an auf den Umweg (grün) statt wie das
                                             Auto (türkis) zur Unterführung.</figcaption>
                                     </figure>
                                     <figure>
@@ -280,7 +281,7 @@
                                     <ol class="example-list">
                                         <li class="example">
                                             <p class="example-head">
-                                                <a href="https://jonasbader7.github.io/GreenRoute/#s1" data-i18n="bors.ex1">Höhe: Unterführung Liebewil, 3,50 m</a>
+                                                <a href="https://jonasbader7.github.io/GreenRoute/#s1" data-i18n="bors.ex1">Höhe: Unterführung Liebewil, 3,50&nbsp;m</a>
                                                 <span class="example-who" data-i18n="bors.exBig">grosse Feuerwehr</span>
                                                 <span class="example-save">−<span data-zahl="10">10</span> min</span>
                                             </p>
@@ -292,7 +293,7 @@
                                         </li>
                                         <li class="example">
                                             <p class="example-head">
-                                                <a href="https://jonasbader7.github.io/GreenRoute/#s2" data-i18n="bors.ex2">Gewicht: Brücke Reichenbachstrasse, 15 t</a>
+                                                <a href="https://jonasbader7.github.io/GreenRoute/#s2" data-i18n="bors.ex2">Gewicht: Brücke Reichenbachstrasse, 15&nbsp;t</a>
                                                 <span class="example-who" data-i18n="bors.exMid">mittlere Feuerwehr</span>
                                                 <span class="example-save">−<span data-zahl="3">3</span> min</span>
                                             </p>
@@ -304,7 +305,7 @@
                                         </li>
                                         <li class="example">
                                             <p class="example-head">
-                                                <a href="https://jonasbader7.github.io/GreenRoute/#s3" data-i18n="bors.ex3">Breite: Mittelstrasse Kirchlindach, 2,9 m</a>
+                                                <a href="https://jonasbader7.github.io/GreenRoute/#s3" data-i18n="bors.ex3">Breite: Mittelstrasse Kirchlindach, 2,9&nbsp;m</a>
                                                 <span class="example-who" data-i18n="bors.exBig">grosse Feuerwehr</span>
                                                 <span class="example-save">−<span data-zahl="7">7</span> min</span>
                                             </p>
@@ -361,7 +362,7 @@
                                     <li>
                                         <h4 data-i18n="bors.s4h">Was geprüft ist und was nicht</h4>
                                         <p data-i18n="bors.s4p"><strong>Geprüft:</strong> Die Gewichtsgrenzen und die Regel «ohne
-                                            Signal mindestens 4 m Höhe» hat das Tiefbauamt der Stadt Bern bestätigt. Wo die
+                                            Signal mindestens 4&nbsp;m Höhe» hat das Tiefbauamt der Stadt Bern bestätigt. Wo die
                                             Vermessungsdaten unklar waren, habe ich am Luftbild nachgemessen.</p>
                                         <p data-i18n="bors.s4p2"><strong>Nicht geprüft:</strong> GreenRoute wurde nicht im Einsatz und nicht
                                             systematisch vor Ort getestet. Es ist ein Prototyp ohne Einsatzfreigabe.</p>
@@ -484,7 +485,7 @@
                                     Ein um 10 Prozentpunkte höherer Raucheranteil geht mit einer um rund 1,25 Jahre tieferen
                                     Lebenserwartung einher. In Regionen mit überdurchschnittlichem Einkommen ist der
                                     Zusammenhang etwa doppelt so steil (−1,7 statt −0,9 Jahre, Interaktion p = 0,005).
-                                    Das Modell erklärt 46 % der Streuung (R² = 0,46); geprüft habe ich es mit einer
+                                    Das Modell erklärt 46&nbsp;% der Streuung (R² = 0,46); geprüft habe ich es mit einer
                                     Residuendiagnostik.
                                 </p>
                                 <p data-i18n="r.limit">
@@ -690,6 +691,40 @@
                             TrainCast, Unia AI Assistant, Freddy</p>
                     </li>
                 </ul>
+
+                <!-- Woraus meine Projekte bestehen: Sprachen pro Repository, live von der GitHub-API.
+                     D3.js zeichnet die Balken (script.js, Teil 13). Das Skelett hält den Platz frei,
+                     damit nichts springt; die Tabelle funktioniert auch ohne D3. -->
+                <figure class="code-chart" id="code-chart" aria-labelledby="code-chart-title">
+                    <figcaption class="chart-head">
+                        <h3 id="code-chart-title" data-i18n="chart.title">Woraus meine Projekte bestehen</h3>
+                        <p class="chart-meta" aria-live="polite">Daten von GitHub</p>
+                    </figcaption>
+                    <ul class="chart-legend" aria-label="Sprache hervorheben" data-i18n-aria="chart.legendAria"></ul>
+                    <div class="chart-plot">
+                        <div class="chart-skeleton" aria-hidden="true">
+                            <span></span><span></span><span></span><span></span><span></span>
+                        </div>
+                    </div>
+                    <p class="chart-fallback"></p>
+                    <p class="chart-caption" data-i18n="chart.caption">Programmiersprachen pro öffentlichem Repository,
+                        Anteil am Code in Bytes. Die Daten kommen beim Laden live von der GitHub-API.</p>
+                    <details class="chart-table">
+                        <summary data-i18n="chart.table">Daten als Tabelle anzeigen</summary>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" data-i18n="chart.colRepo">Projekt</th>
+                                        <th scope="col" data-i18n="chart.colLang">Sprache</th>
+                                        <th scope="col" class="num" data-i18n="chart.colSize">Grösse</th>
+                                        <th scope="col" class="num" data-i18n="chart.colShare">Anteil</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </details>
+                </figure>
             </section>
 
 
@@ -741,7 +776,12 @@
         <aside class="sidebar" aria-label="Kurzprofil" data-i18n-aria="side.aria">
             <section>
                 <h2 data-i18n="side.languages">Sprachen</h2>
-                <p data-i18n="side.languagesText">Deutsch, Englisch, Französisch</p>
+                <!-- Die runden Flaggen kommen aus dem CSS (--flagge-…), der Text bleibt übersetzbar -->
+                <ul class="lang-list">
+                    <li class="flag-ch" data-i18n="side.langDe">Deutsch</li>
+                    <li class="flag-gb" data-i18n="side.langEn">Englisch</li>
+                    <li class="flag-fr" data-i18n="side.langFr">Französisch</li>
+                </ul>
             </section>
 
             <section>
@@ -770,9 +810,13 @@
     </a>
 
     <footer class="site-footer">
-        <p><a href="analytics/datenschutz.html" data-i18n="footer.privacy">Datenschutz &amp; Analytics</a></p>
         <p>&copy; <span id="year"></span> Jonas Bader · <a href="https://github.com/Jonasbader7/Portfoliopage"
                 data-i18n="footer.code">Code auf GitHub</a></p>
+        <!-- Ortszeit in Bern, jede Minute aktualisiert (script.js, Teil 7).
+             datetime ist nur ein Platzhalter, damit das leere Element valide ist; script.js setzt Text und Zeit. -->
+        <p class="footer-ort flag-ch"><span class="visually-hidden" data-i18n="footer.localTime">Ortszeit</span>
+            Bern <time id="bern-zeit" datetime="00:00"></time></p>
+        <p><a href="analytics/datenschutz.html" data-i18n="footer.privacy">Datenschutz &amp; Analytics</a></p>
     </footer>
 
 
