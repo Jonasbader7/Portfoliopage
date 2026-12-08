@@ -4,6 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Content Security Policy (CSP): Der Browser lädt und führt nur aus, was hier steht.
+         Eingeschleuster Code (XSS) läuft so nicht, denn es gibt kein JavaScript im HTML selbst,
+         nur eigene Dateien und genau eine fremde Datei (D3, zusätzlich mit SRI gesichert).
+         connect-src: alle Dienste, mit denen script.js spricht (GitHub, Web3Forms, Statistik).
+         style-src-attr: nur für die style-Attribute der Balken im GreenRoute-Vergleich (--w).
+         GitHub Pages erlaubt keine eigenen HTTP-Header, deshalb steht die Regel als Meta-Tag. -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://api.web3forms.com https://jonas-portfolio-analytics.jonas-bader-analytics.workers.dev; frame-src https://jonasbader7.github.io; form-action https://api.web3forms.com; base-uri 'self'; object-src 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
     <meta name="description"
         content="Portfolio von Jonas Bader, Student Digital Business & AI an der BFH in Bern: Projekte zu Datenanalyse, Geodaten und Web-Apps.">
 
@@ -54,6 +65,8 @@
     <link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="styles.css">
+    <!-- Ohne JavaScript: Details offen, Menü als Zeile, Knöpfe ohne Funktion ausgeblendet -->
+    <noscript><link rel="stylesheet" href="noscript.css"></noscript>
     <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 </head>
 
@@ -745,8 +758,13 @@
                 </p>
 
                 <!-- novalidate: die Prüfung macht unser JavaScript, damit die Meldungen einheitlich aussehen.
-                     Der Versand läuft über den Dienst Web3Forms (script.js, Teil 6). -->
-                <form id="kontaktformular" class="contact-form" novalidate>
+                     Der Versand läuft über den Dienst Web3Forms (script.js, Teil 6). Ohne JavaScript schickt
+                     der Browser das Formular direkt an Web3Forms (action, method="post"); die Eingaben
+                     landen so nie als ?name=… in der Adresszeile. -->
+                <form id="kontaktformular" class="contact-form" action="https://api.web3forms.com/submit"
+                    method="post" novalidate>
+                    <input type="hidden" name="access_key" value="28c9c615-a07b-4a9a-b0ea-83af4ea7c8b8">
+                    <input type="hidden" name="subject" value="Neue Nachricht über das Portfolio">
                     <div class="field">
                         <label for="name" data-i18n="form.name">Name</label>
                         <input type="text" id="name" name="name" autocomplete="name" required
@@ -830,9 +848,11 @@
 
     <!-- Weltweite, aggregierte Analyse ohne Cookies und Nutzerkennungen, aktiv seit 7.11.2026.
          Ausschalten: in analytics-config.js endpoint: "" setzen. Details in analytics/README.md. -->
-    <script src="analytics-config.js"></script>
+    <!-- defer: Die Skripte laden parallel zur Seite und laufen erst, wenn das HTML fertig gelesen ist,
+         in dieser Reihenfolge. So blockieren sie die erste Anzeige nicht (Lighthouse). -->
+    <script src="analytics-config.js" defer></script>
     <script src="analytics-client.js" data-analytics-site="portfolio" defer></script>
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 
 </body>
 

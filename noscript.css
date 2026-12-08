@@ -1,0 +1,50 @@
+/* Wird nur ohne JavaScript geladen (<noscript> im Kopf von index.html).
+   Was sonst script.js aufklappt oder füllt, ist hier direkt sichtbar. Knöpfe, die ohne
+   Skript nichts tun würden, verschwinden. So bleibt jeder Inhalt erreichbar.
+   Eine eigene Datei statt <style> im HTML, weil die Content Security Policy Inline-CSS verbietet. */
+
+/* Projektdetails stehen offen da statt hinter «Mehr erfahren».
+   !important, weil styles.css [hidden] mit !important ausblendet. */
+.project-details[hidden] {
+    display: block !important;
+}
+
+/* Bedienelemente, die JavaScript brauchen, und Bereiche, die nur JavaScript füllt */
+.details-toggle,
+.live-preview,
+.lang-switch,
+.nav-toggle,
+#repo-liste,
+.code-chart {
+    display: none;
+}
+
+/* Handy und Tablet: Navigation als zweite Zeile im Kopf statt als Klappmenü */
+@media (max-width: 63.99em) {
+    .site-header {
+        flex-wrap: wrap;
+    }
+
+    .main-nav {
+        display: block;
+        position: static;
+        flex-basis: 100%;
+        border: 0;
+        box-shadow: none;
+        background: none;
+    }
+
+    .nav-list {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.25rem 1.25rem;
+        padding: 0.25rem 0 0;
+    }
+
+    /* Im Klappmenü sind die Links gross; als Zeile reicht normale Grösse */
+    .nav-list a {
+        padding: 0.25rem 0;
+        border: 0;
+        font-size: 0.95rem;
+    }
+}

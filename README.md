@@ -10,12 +10,15 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 |-------|--------|
 | `index.html` | Struktur und Inhalt: Header, Hero, Seitenleiste (`aside`), Über mich mit Werdegang, Projekte und weitere Arbeiten, Kompetenzen, Kontakt, Footer |
 | `styles.css` | Gestaltung: Design-Tokens als CSS-Variablen (hell und dunkel), Flexbox, Grid mit `grid-template-areas`, Media Queries (Mobile First) |
+| `noscript.css` | Wird nur ohne JavaScript geladen: Projektdetails offen, Menü als Zeile, Knöpfe ohne Funktion ausgeblendet |
 | `script.js` | Verhalten: Sprachwechsel, Menü, Projektdetails aufklappen, GreenRoute-Live-Vorschau, GitHub-API, Diagramm «Woraus meine Projekte bestehen» (D3.js), Formular, Lesefortschritt, aktiver Menüpunkt, Einblenden beim Scrollen, «Tresor» für Projekt Transparenz (in Arbeit) |
 | `404.html` | Fehlerseite im Seitendesign für Adressen, die es nicht gibt (GitHub Pages zeigt sie automatisch) |
 | `robots.txt`, `sitemap.xml` | Regeln für Crawler und Liste der Seiten für Suchmaschinen |
 | `lang/en.json`, `lang/fr.json` | Übersetzungen ins Englische und Französische (Deutsch steht direkt im HTML) |
 | `fonts/` | Schriften Inter, Inter Tight und JetBrains Mono als variable WOFF2-Dateien (Lizenz in `fonts/LIZENZ.md`) |
 | `img/` | Bilder als WebP (Porträt, Projekt-Screenshots), Favicon; die JPG-Originale von Porträt und GreenRoute bleiben für die Link-Vorschau |
+| `tests/`, `playwright.config.js` | End-to-End-Tests mit Playwright und axe, dazu ein kleiner Testserver, der GitHub Pages nachbildet (siehe [Tests](#tests)) |
+| `package.json`, `package-lock.json` | Nur für die Entwicklung: Playwright, axe, D3 (für die Tests) und der W3C-Validator mit festen Versionen. Die Seite selbst braucht kein npm |
 
 ## Gestaltung
 
@@ -40,14 +43,43 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 - **Gefunden werden.** Titel (58 Zeichen) und Beschreibung passen in die Trefferliste von Suchmaschinen, ohne abgeschnitten zu werden. `rel="canonical"` nennt die eine gültige Adresse. Strukturierte Daten (JSON-LD, `ProfilePage` mit einer `Person` als `mainEntity`) sagen Suchmaschinen und KI-Suchen direkt, wem die Seite gehört, was die Person studiert und wo ihr Code liegt. `sitemap.xml` listet die Seiten mit Änderungsdatum; die 404-Seite trägt `noindex`.
 - **Eigene 404-Seite.** Wer eine falsche Adresse eintippt, landet nicht auf der grauen Standardseite von GitHub, sondern auf einer Seite im gleichen Design mit Weg zurück zur Startseite, kurz auch auf Englisch und Französisch. Weil GitHub Pages sie für jeden falschen Pfad zeigt, auch für tiefe wie `/Portfoliopage/a/b`, beginnen alle Pfade darin mit `/Portfoliopage/`.
 - **Drei Sprachen.** Elemente mit `data-i18n` erhalten beim Sprachwechsel den Text aus `lang/*.json`, die per `fetch()` geladen wird. Die gewählte Sprache wird im Browser gespeichert.
-- **Kontaktformular über Web3Forms.** Eine statische Seite kann keine E-Mails verschicken. Das Formular sendet die Eingaben deshalb per `fetch()` an Web3Forms, das sie per E-Mail weiterleitet. Der Zugangsschlüssel darf öffentlich sein, die Mailadresse steht nicht im Code.
-- **Sicherheit.** Text aus der GitHub-API wird mit `textContent` eingefügt, nie mit `innerHTML`. Die einzige Datei von einem fremden Server (D3 von jsDelivr) ist per `integrity`-Hash abgesichert. Ein unsichtbares Honeypot-Feld hält einfache Spam-Bots ab.
+- **Kontaktformular über Web3Forms.** Eine statische Seite kann keine E-Mails verschicken. Das Formular sendet die Eingaben deshalb per `fetch()` an Web3Forms, das sie per E-Mail weiterleitet. Der Zugangsschlüssel darf öffentlich sein, die Mailadresse steht nicht im Code. Ohne JavaScript schickt der Browser das Formular selbst an Web3Forms (`action`, `method="post"`), so landen die Eingaben nie als `?name=…` in der Adresszeile.
+- **Sicherheit.** Eine Content Security Policy (Meta-Tag im Kopf) legt fest, was der Browser laden und ausführen darf: Skripte nur von der eigenen Seite und genau die eine D3-Datei, Verbindungen nur zu GitHub, Web3Forms und dem Statistik-Server, eingebettete Seiten nur von `jonasbader7.github.io`, keine Plug-ins (`object-src 'none'`). Es gibt kein JavaScript im HTML selbst, deshalb braucht die Regel kein `'unsafe-inline'` für Skripte; eingeschleuster Code liefe also nicht. Die 404-Seite verbietet JavaScript ganz. Text aus der GitHub-API wird mit `textContent` eingefügt, nie mit `innerHTML`. Die D3-Datei ist zusätzlich per `integrity`-Hash abgesichert. Ein unsichtbares Honeypot-Feld hält einfache Spam-Bots ab.
+- **Auch ohne JavaScript benutzbar.** Die Seite ist zuerst HTML und CSS, JavaScript kommt dazu (Progressive Enhancement). Fehlt JavaScript, lädt `<noscript>` die Datei `noscript.css`: Projektdetails stehen offen da, das Handy-Menü wird zur Zeile, und Knöpfe ohne Funktion (Sprachwechsel, «Mehr erfahren», Live-Vorschau) verschwinden. Werdegang und «Tresor» zeigen ihren Inhalt ohnehin auch ohne Skript.
+- **Barrierefreiheit geprüft.** Überschriften in fester Reihenfolge, Landmarken, sichtbarer Fokus, `aria-expanded` an allen Klappknöpfen, Fehlermeldungen im Formular mit `aria-describedby` und `aria-live`. Die Tests prüfen die Seite mit axe nach WCAG 2.2 AA, hell und dunkel. Dabei fiel das Etikett «Jurypreis» auf (Kontrast 4,2:1); es hat jetzt ein dunkleres Petrol.
+- **Ladezeit.** Alle Skripte haben `defer`: Sie laden parallel zum HTML und blockieren die erste Anzeige nicht. D3 und die GreenRoute-App laden erst bei Bedarf, Bilder weiter unten erst beim Scrollen.
 
 ## Deployment
 
 GitHub Pages veröffentlicht den Branch `main` automatisch. Nach einem Push dauert es ein bis zwei Minuten, bis die Änderung live ist.
 
-Eine GitHub Action (`.github/workflows/html-check.yml`) prüft bei jedem Push mit dem aktuellen W3C-Validator (`vnu-jar`), ob `index.html` und `404.html` valides HTML sind.
+Drei GitHub Actions laufen bei jedem Push und Pull Request:
+
+| Action | Prüft |
+|--------|-------|
+| `html-check.yml` | `index.html` und `404.html` mit dem aktuellen W3C-Validator (`vnu-jar`) |
+| `playwright.yml` | alle End-to-End-Tests in Chromium, als Desktop und als Handy; bei Fehlern mit Bericht als Artefakt |
+| `analytics-check.yml` | Tests des Statistik-Backends (Ordner `analytics/`) |
+
+## Tests
+
+Die Tests in `tests/` steuern einen echten Browser mit Playwright, einmal als Desktop und einmal als Handy (Pixel 7):
+
+| Datei | Was geprüft wird |
+|-------|------------------|
+| `startseite.spec.js` | Seite lädt ohne JavaScript-Fehler und ohne CSP-Verstoss; die CSP erlaubt kein Inline-JavaScript und steht vor allen Ressourcen; axe findet keine Verstösse gegen WCAG 2.2 AA (hell und dunkel); bei 320 px Breite kein seitlicher Bildlauf, auch mit allen Details offen; ohne JavaScript bleibt alles erreichbar |
+| `bedienung.spec.js` | Sprachwechsel (bleibt nach dem Neuladen), Handy-Menü mit Escape und Fokus zurück, Projektdetails, GreenRoute-Vorschau erst auf Klick, Bild-Zoom, Kontaktformular mit Fehlermeldungen und erfolgreichem Versand |
+| `github.spec.js` | Pagination über den `Link`-Header, Sprachen nur für eigene Repos mit Code, Zwischenspeicher (beim zweiten Besuch keine Anfrage), Diagramm mit D3 samt Legende und Tabelle, Hinweis bei gesperrter API, Tabelle statt Diagramm ohne D3 |
+| `fehlerseite.spec.js` | Status 404, `noindex`, Design auch in tiefen Pfaden (keine fehlende Datei), Weg zurück zur Startseite, axe hell und dunkel |
+
+GitHub, Web3Forms, jsDelivr und die GreenRoute-App sind in `tests/hilfen.js` nachgebaut (`page.route`). Die Tests laufen dadurch schnell, offline und unabhängig vom API-Limit. D3 kommt in den Tests aus `node_modules` in derselben Version; weil die Seite die Datei mit SRI lädt, prüft jeder Lauf nebenbei, dass der Hash im Code stimmt. `tests/server.js` liefert die Seite wie GitHub Pages unter `/Portfoliopage/` aus und antwortet auf unbekannte Adressen mit `404.html`.
+
+**Lighthouse** (Live-Seite, 8.12.2026):
+
+| Gerät | Performance | Barrierefreiheit | Best Practices | SEO |
+|-------|-------------|------------------|----------------|-----|
+| Handy | 98 | 100 | 100 | 100 |
+| Desktop | 100 | 100 | 100 | 100 |
 
 ## Lokal ansehen
 
@@ -59,9 +91,22 @@ python -m http.server 8000
 
 Danach http://localhost:8000 im Browser öffnen.
 
+Tests lokal ausführen (Node 24):
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+Mit installiertem Microsoft Edge geht es ohne Browser-Download: `PW_CHANNEL=msedge npm test`.
+
 ## Bekannte Grenzen
 
 - Web3Forms erlaubt in der Gratisversion 250 Nachrichten pro Monat.
 - Die GitHub-API erlaubt ohne Anmeldung 60 Abfragen pro Stunde und IP-Adresse. Ein Besuch ohne Zwischenspeicher braucht eine Abfrage für die Liste und eine pro Repository mit Code (zurzeit sechs). Wer die Seite zum ersten Mal öffnet, während das Limit erreicht ist, sieht einen Hinweis statt der Liste und des Diagramms.
 - Crawler lesen `robots.txt` nur im Wurzelverzeichnis einer Domain. Die Seite liegt im Unterordner `/Portfoliopage/`, deshalb wirkt die Datei erst mit einem eigenen Repository `jonasbader7.github.io` oder einer eigenen Domain. Bis dahin hält `noindex` die 404-Seite aus den Suchergebnissen, und die Sitemap kann direkt in der Google Search Console eingereicht werden.
 - D3 kommt von jsDelivr. Ist das CDN nicht erreichbar, zeigt die Seite die Zahlen als Tabelle.
+- GitHub Pages erlaubt keine eigenen HTTP-Header. Die CSP steht deshalb als Meta-Tag, und Regeln, die nur als Header wirken, fehlen: `frame-ancestors` (Schutz davor, dass eine fremde Seite das Portfolio einbettet) und ein Bericht über Verstösse (`report-to`).
+- Die Balken im GreenRoute-Vergleich setzen ihre Breite über ein `style`-Attribut. Dafür erlaubt die CSP Inline-Stile in Attributen (`style-src-attr 'unsafe-inline'`), aber keine `<style>`-Blöcke und kein Inline-JavaScript.
+- Die Tests ersetzen GitHub und Web3Forms durch Attrappen. Ändert ein Dienst sein Antwortformat, merken das die Tests nicht; die Seite zeigt dann ihren Fehlerzustand.

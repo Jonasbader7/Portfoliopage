@@ -12,11 +12,12 @@ jobs:
       - name: Code holen
         uses: actions/checkout@v5
 
-      # Aktueller W3C-Validator als npm-Paket (feste Version, gleich wie validator.w3.org).
-      # Das frühere Paket html5validator 0.4.2 enthält einen Validator von 2020, der neuere
-      # HTML-Regeln noch nicht kennt. Java ist auf dem Runner vorinstalliert.
+      # Aktueller W3C-Validator als npm-Paket vnu-jar (gleich wie validator.w3.org). Die Version
+      # steht fest in package.json, npm ci installiert genau sie. Das frühere Paket html5validator 0.4.2
+      # enthält einen Validator von 2020, der neuere HTML-Regeln noch nicht kennt.
+      # Java ist auf dem Runner vorinstalliert.
       - name: Validator installieren
-        run: npm install --no-save vnu-jar@26.11.4
+        run: npm ci
 
       - name: index.html und 404.html prüfen
-        run: java -jar node_modules/vnu-jar/build/dist/vnu.jar --errors-only index.html 404.html
+        run: npm run check:html
