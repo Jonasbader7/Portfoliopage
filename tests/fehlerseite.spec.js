@@ -32,15 +32,18 @@ test("führt zurück zur Startseite und zu den Projekten", async ({ page }) => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Jonas Bader");
 });
 
-test("Fehlerseite ist barrierefrei (axe), hell und dunkel", async ({ page }) => {
-    await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto("gibts-nicht");
-    const dunkel = await new AxeBuilder({ page }).withTags(["wcag2aa"]).analyze();
-    expect(dunkel.violations.map(function (v) { return v.id; })).toEqual([]);
-
-    await page.emulateMedia({ colorScheme: "light" });
-    const ergebnis = await new AxeBuilder({ page })
-        .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-        .analyze();
-    expect(ergebnis.violations.map(function (v) { return v.id; })).toEqual([]);
-});
+// Jedes Farbschema mit eigenem Seitenaufruf und ohne Animationen: Beim Umschalten auf offener
+// Seite würde axe die Farben mitten im CSS-Übergang messen (in der Action so passiert).
+for (const farbschema of ["light", "dark"]) {
+    test("Fehlerseite ist barrierefrei (axe), Farbschema " + farbschema, async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce", colorScheme: farbschema });
+        await page.goto("gibts-nicht");
+        const ergebnis = await new AxeBuilder({ page })
+            .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+            .analyze();
+        const verstoesse = ergebnis.violations.map(function (v) {
+            return v.id + ": " + v.nodes.map(function (n) { return n.target.join(" "); }).join(", ");
+        });
+        expect(verstoesse).toEqual([]);
+    });
+}
