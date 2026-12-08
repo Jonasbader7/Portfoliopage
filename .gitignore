@@ -2,3 +2,8 @@
 # Private exported usage summaries
 analytics-report*.json
 analytics-daily*.csv
+
+# Entwicklungswerkzeuge (npm install) und Testergebnisse von Playwright
+node_modules/
+test-results/
+playwright-report/
