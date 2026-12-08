@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Content Security Policy: Diese Seite braucht gar kein JavaScript, deshalb ist es ganz verboten -->
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'self'; form-action 'none'; object-src 'none'">
     <!-- Fehlerseite: soll nicht in Suchmaschinen erscheinen -->
     <meta name="robots" content="noindex">
     <title>Seite nicht gefunden | Jonas Bader</title>
@@ -22,7 +25,8 @@
 <body>
 
     <header class="site-header">
-        <a href="/Portfoliopage/" class="logo" aria-label="Jonas Bader, zur Startseite">JB</a>
+        <!-- Sichtbar «JB», vorgelesen «JB, zur Startseite»: Der sichtbare Text steckt im Namen (WCAG 2.5.3) -->
+        <a href="/Portfoliopage/" class="logo">JB<span class="visually-hidden">, zur Startseite</span></a>
     </header>
 
     <main class="not-found">

@@ -420,14 +420,14 @@ function zeigeRepos() {
 
 
 /* ---------- 6. Kontaktformular ---------- */
-// Web3Forms leitet das Formular per E-Mail weiter. Der Zugangsschlüssel darf öffentlich sein:
+// Web3Forms leitet das Formular per E-Mail weiter. Der Zugangsschlüssel steht als verstecktes Feld
+// im HTML, damit das Formular auch ohne JavaScript funktioniert. Er darf öffentlich sein:
 // er erlaubt nur, Nachrichten an die hinterlegte Adresse zu schicken.
-const WEB3FORMS_KEY = "28c9c615-a07b-4a9a-b0ea-83af4ea7c8b8";
-
 const formular = document.querySelector("#kontaktformular");
+const WEB3FORMS_KEY = formular.elements.access_key.value;
 const statusText = document.querySelector("#formular-status");
 const sendenKnopf = formular.querySelector("button[type=submit]");
-const felder = formular.querySelectorAll("input:not(.honeypot), textarea");
+const felder = formular.querySelectorAll("input:not(.honeypot):not([type=hidden]), textarea");
 
 // Kurz genug für «Bitte um Rückruf», lang genug gegen versehentliches Absenden
 const MIN_NACHRICHT = 10;

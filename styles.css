@@ -1686,7 +1686,8 @@ main > section > h2::before {
     padding: 0.15rem 0.5rem;
     border-radius: 999px;
     background: var(--color-accent-soft);
-    color: var(--color-accent);
+    /* dunkleres Petrol: auf der getönten Fläche sonst nur 4,2:1 Kontrast (axe), nötig sind 4,5:1 */
+    color: var(--color-accent-dark);
     font-family: var(--font-mono);
     font-size: 0.72rem;
     font-weight: 600;
