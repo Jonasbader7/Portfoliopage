@@ -70,7 +70,7 @@ Die Tests in `tests/` steuern einen echten Browser mit Playwright, einmal als De
 | `startseite.spec.js` | Seite lädt ohne JavaScript-Fehler und ohne CSP-Verstoss; die CSP erlaubt kein Inline-JavaScript und steht vor allen Ressourcen; axe findet keine Verstösse gegen WCAG 2.2 AA (hell und dunkel); bei 320 px Breite kein seitlicher Bildlauf, auch mit allen Details offen; ohne JavaScript bleibt alles erreichbar |
 | `bedienung.spec.js` | Sprachwechsel (bleibt nach dem Neuladen), Handy-Menü mit Escape und Fokus zurück, Projektdetails, GreenRoute-Vorschau erst auf Klick, Bild-Zoom, Kontaktformular mit Fehlermeldungen und erfolgreichem Versand |
 | `github.spec.js` | Pagination über den `Link`-Header, Sprachen nur für eigene Repos mit Code, Zwischenspeicher (beim zweiten Besuch keine Anfrage), Diagramm mit D3 samt Legende und Tabelle, Hinweis bei gesperrter API, Tabelle statt Diagramm ohne D3 |
-| `fehlerseite.spec.js` | Status 404, `noindex`, Design auch in tiefen Pfaden, Weg zurück zur Startseite, axe |
+| `fehlerseite.spec.js` | Status 404, `noindex`, Design auch in tiefen Pfaden (keine fehlende Datei), Weg zurück zur Startseite, axe hell und dunkel |
 
 GitHub, Web3Forms, jsDelivr und die GreenRoute-App sind in `tests/hilfen.js` nachgebaut (`page.route`). Die Tests laufen dadurch schnell, offline und unabhängig vom API-Limit. D3 kommt in den Tests aus `node_modules` in derselben Version; weil die Seite die Datei mit SRI lädt, prüft jeder Lauf nebenbei, dass der Hash im Code stimmt. `tests/server.js` liefert die Seite wie GitHub Pages unter `/Portfoliopage/` aus und antwortet auf unbekannte Adressen mit `404.html`.
 
