@@ -1,0 +1,43 @@
+# Startet bei jedem Push und Pull Request die End-to-End-Tests (Ordner tests/) in Chromium,
+# einmal als Desktop und einmal als Handy. GitHub, Web3Forms und jsDelivr sind in den Tests
+# nachgebaut, die Action braucht also keine Schlüssel. Schlägt ein Test fehl, liegt der Bericht
+# mit Ablauf-Aufzeichnung (Trace) als Artefakt «playwright-bericht» bei der Action.
+name: Playwright-Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Code holen
+        uses: actions/checkout@v5
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Pakete installieren (genaue Versionen aus package-lock.json)
+        run: npm ci
+
+      - name: Chromium für Playwright installieren
+        run: npx playwright install --with-deps chromium
+
+      - name: Tests ausführen
+        run: npm test
+
+      - name: Bericht hochladen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-bericht
+          path: playwright-report/
+          retention-days: 14
