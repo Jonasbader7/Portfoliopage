@@ -11,7 +11,7 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 | `index.html` | Struktur und Inhalt: Header, Hero, Seitenleiste (`aside`), Über mich mit Werdegang, Projekte und weitere Arbeiten, Kompetenzen, Kontakt, Footer |
 | `styles.css` | Gestaltung: Design-Tokens als CSS-Variablen (hell und dunkel), Flexbox, Grid mit `grid-template-areas`, Media Queries (Mobile First) |
 | `noscript.css` | Wird nur ohne JavaScript geladen: Projektdetails offen, Menü als Zeile, Knöpfe ohne Funktion ausgeblendet |
-| `script.js` | Verhalten: Sprachwechsel, Menü, Projektdetails aufklappen, GreenRoute-Live-Vorschau, GitHub-API, Diagramm «Woraus meine Projekte bestehen» (D3.js), Formular, Lesefortschritt, aktiver Menüpunkt, Einblenden beim Scrollen, «Tresor» für Projekt Transparenz (in Arbeit) |
+| `js/` | Verhalten, aufgeteilt in ES-Module: ein Modul pro Teil der Seite, `main.js` als Einstieg (siehe [JavaScript-Module](#javascript-module)) |
 | `analytics-config.js`, `analytics-client.js` | Eigene Besuchsstatistik ohne Cookies: zählt Seitenaufrufe und Klicks auf markierte Elemente (`data-analytics-event`) und sendet sie an den eigenen Server (siehe [Statistik mit Anmeldung](#statistik-mit-anmeldung)) |
 | `analytics/` | Statistik-Backend als Cloudflare Worker mit Datenbank, Dashboard mit Anmeldung, Datenschutzseite und eigene Tests |
 | `404.html` | Fehlerseite im Seitendesign für Adressen, die es nicht gibt (GitHub Pages zeigt sie automatisch) |
@@ -28,7 +28,7 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 - **Eine Akzentfarbe.** Warmer Papierton, dunkle «Tinte» und Petrol als einzige Akzentfarbe. Alle Farben stehen als Tokens in `:root`; der dunkle Modus folgt der Geräteeinstellung (`prefers-color-scheme`) und tauscht nur die Tokens.
 - **Spürbare Interaktionen.** Knöpfe geben beim Klicken nach, Pfeile rücken beim Überfahren nach, das Plus beim Aufklappen dreht sich zum ×, Karten heben sich leicht an (nur mit Maus, `@media (hover: hover)`). Wer weniger Bewegung eingestellt hat (`prefers-reduced-motion`), bekommt keine Animationen.
 - **Schriften selbst ausgeliefert.** Keine Anfrage an Google Fonts; das ist schneller und gibt keine Daten an Dritte weiter. Die zwei wichtigsten Schriften werden mit `<link rel="preload">` früh geladen.
-- **Werdegang als Zeitachse.** Jede Station trägt Beginn und Ende als Dezimaljahr (`data-von`, `data-bis`). `script.js` berechnet daraus die Achse, die Linie «heute» und bei laufenden Stationen den Anteil bis heute; Position und Breite der Balken rechnet das CSS mit `calc()`. So sieht man Überschneidungen (Bank neben Studium, Nebenjob neben Passerelle und Physik). Ohne JavaScript bleibt eine normale Liste.
+- **Werdegang als Zeitachse.** Jede Station trägt Beginn und Ende als Dezimaljahr (`data-von`, `data-bis`). `js/zeitachse.js` berechnet daraus die Achse, die Linie «heute» und bei laufenden Stationen den Anteil bis heute; Position und Breite der Balken rechnet das CSS mit `calc()`. So sieht man Überschneidungen (Bank neben Studium, Nebenjob neben Passerelle und Physik). Ohne JavaScript bleibt eine normale Liste.
 
 ## Technologieentscheidungen
 
@@ -36,7 +36,7 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 - **Mobile First.** Die Grundregeln gelten fürs Handy. Ab 768 px (Tablet) und 1024 px (Desktop) ergänzen Media Queries das Layout.
 - **Details auf Klick.** Die Projektkarten zeigen zuerst nur das Wichtigste. Mehr Tiefe gibt es mit «Mehr erfahren», damit die Seite ruhig bleibt.
 - **GreenRoute-Vorschau erst auf Klick.** Die eingebettete GreenRoute-App ist gross und wird deshalb erst geladen, wenn jemand sie öffnen will.
-- **GitHub-Daten: alle Seiten, kombiniert, zwischengespeichert.** `script.js` holt die öffentlichen Repositories über die GitHub-API mit `per_page=100` und folgt dem `Link`-Header (`rel="next"`), bis keine Seite mehr kommt (höchstens zehn Seiten). Danach fragt es für jedes eigene Repository parallel (`Promise.all`) den Endpunkt `/languages` ab und verbindet beide Antworten zu einem Datensatz. Diesen speichert es eine Stunde im `localStorage` (`github-daten-v4`). So reicht das Limit der API (60 Abfragen pro Stunde und IP-Adresse) auch, wenn viele Personen im selben Netz die Seite öffnen. Ist GitHub nicht erreichbar, erscheinen die zuletzt gespeicherten Daten. Seitenleiste, Diagramm und «Tresor» lesen alle aus demselben Datensatz, deshalb gibt es pro Besuch nur eine Abfragerunde. Lade-, Leer- und Fehlerzustand werden angezeigt.
+- **GitHub-Daten: alle Seiten, kombiniert, zwischengespeichert.** `js/github.js` holt die öffentlichen Repositories über die GitHub-API mit `per_page=100` und folgt dem `Link`-Header (`rel="next"`), bis keine Seite mehr kommt (höchstens zehn Seiten). Danach fragt es für jedes eigene Repository parallel (`Promise.all`) den Endpunkt `/languages` ab und verbindet beide Antworten zu einem Datensatz. Diesen speichert es eine Stunde im `localStorage` (`github-daten-v4`). So reicht das Limit der API (60 Abfragen pro Stunde und IP-Adresse) auch, wenn viele Personen im selben Netz die Seite öffnen. Ist GitHub nicht erreichbar, erscheinen die zuletzt gespeicherten Daten. Seitenleiste, Diagramm und «Tresor» lesen alle aus demselben Datensatz, deshalb gibt es pro Besuch nur eine Abfragerunde. Lade-, Leer- und Fehlerzustand werden angezeigt.
 - **Diagramm mit D3.js.** Unter «Kompetenzen» zeigt ein gestapeltes 100-%-Balkendiagramm, aus welchen Programmiersprachen jedes Projekt besteht (Anteil am Code in Bytes, `d3.stack` mit `d3.stackOffsetExpand`). D3 wird erst geladen, wenn das Diagramm in die Nähe des Sichtfelds kommt (`IntersectionObserver`), und zwar in Version 7.9.2 mit Subresource Integrity: Ändert jemand die Datei auf dem CDN, lädt der Browser sie nicht. Bei einer neuen Breite zeichnet ein `ResizeObserver` das Diagramm neu. Die Legende hebt eine Sprache hervor (Klick heftet sie an), ein Tooltip zeigt die Bytes pro Sprache, und mit der Tastatur erreicht man jeden Balken.
 - **Farben, die auch bei Farbsehschwäche funktionieren.** Jede Sprache hat eine feste Farbe, egal an welcher Stelle sie steht, und die Reihenfolge der Farben ist so gewählt, dass Nachbarn auch bei Rot-Grün-Schwäche unterscheidbar bleiben. Für den dunklen Modus gibt es eigene, abgestimmte Werte. Prozentzahlen stehen nur im Balken, wenn sie hineinpassen. Wer das Diagramm nicht sehen kann, öffnet «Daten als Tabelle anzeigen»; dieselbe Tabelle erscheint, wenn D3 nicht geladen werden kann.
 - **Reihenfolge im HTML.** Der Hauptinhalt steht vor der Seitenleiste, damit Tastatur und Screenreader ihn zuerst erreichen; auf dem Desktop setzt `grid-template-areas` die Leiste nach links.
@@ -46,10 +46,37 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 - **Eigene 404-Seite.** Wer eine falsche Adresse eintippt, landet nicht auf der grauen Standardseite von GitHub, sondern auf einer Seite im gleichen Design mit Weg zurück zur Startseite, kurz auch auf Englisch und Französisch. Weil GitHub Pages sie für jeden falschen Pfad zeigt, auch für tiefe wie `/Portfoliopage/a/b`, beginnen alle Pfade darin mit `/Portfoliopage/`.
 - **Drei Sprachen.** Elemente mit `data-i18n` erhalten beim Sprachwechsel den Text aus `lang/*.json`, die per `fetch()` geladen wird. Die gewählte Sprache wird im Browser gespeichert.
 - **Kontaktformular über Web3Forms.** Eine statische Seite kann keine E-Mails verschicken. Das Formular sendet die Eingaben deshalb per `fetch()` an Web3Forms, das sie per E-Mail weiterleitet. Der Zugangsschlüssel darf öffentlich sein, die Mailadresse steht nicht im Code. Ohne JavaScript schickt der Browser das Formular selbst an Web3Forms (`action`, `method="post"`), so landen die Eingaben nie als `?name=…` in der Adresszeile.
-- **Sicherheit.** Eine Content Security Policy (Meta-Tag im Kopf) legt fest, was der Browser laden und ausführen darf: Skripte nur von der eigenen Seite und genau die eine D3-Datei, Verbindungen nur zu GitHub, Web3Forms und dem Statistik-Server, eingebettete Seiten nur von `jonasbader7.github.io`, keine Plug-ins (`object-src 'none'`). Es gibt weder JavaScript noch CSS im HTML selbst (kein `<style>`, kein `style`-Attribut), deshalb kommt die Regel ganz ohne `'unsafe-inline'` aus; eingeschleuster Code liefe also nicht. Werte, die das CSS braucht (Balkenbreiten im GreenRoute-Vergleich, Positionen auf der Zeitachse), stehen als `data-`Attribute im HTML, und `script.js` reicht sie als CSS-Variablen weiter. Die 404-Seite verbietet JavaScript ganz. Text aus der GitHub-API wird mit `textContent` eingefügt, nie mit `innerHTML`. Die D3-Datei ist zusätzlich per `integrity`-Hash abgesichert. Ein unsichtbares Honeypot-Feld hält einfache Spam-Bots ab.
+- **Sicherheit.** Eine Content Security Policy (Meta-Tag im Kopf) legt fest, was der Browser laden und ausführen darf: Skripte nur von der eigenen Seite und genau die eine D3-Datei, Verbindungen nur zu GitHub, Web3Forms und dem Statistik-Server, eingebettete Seiten nur von `jonasbader7.github.io`, keine Plug-ins (`object-src 'none'`). Es gibt weder JavaScript noch CSS im HTML selbst (kein `<style>`, kein `style`-Attribut), deshalb kommt die Regel ganz ohne `'unsafe-inline'` aus; eingeschleuster Code liefe also nicht. Werte, die das CSS braucht (Balkenbreiten im GreenRoute-Vergleich, Positionen auf der Zeitachse), stehen als `data-`Attribute im HTML, und das JavaScript reicht sie als CSS-Variablen weiter. Die 404-Seite verbietet JavaScript ganz. Text aus der GitHub-API wird mit `textContent` eingefügt, nie mit `innerHTML`. Die D3-Datei ist zusätzlich per `integrity`-Hash abgesichert. Ein unsichtbares Honeypot-Feld hält einfache Spam-Bots ab.
 - **Auch ohne JavaScript benutzbar.** Die Seite ist zuerst HTML und CSS, JavaScript kommt dazu (Progressive Enhancement). Fehlt JavaScript, lädt `<noscript>` die Datei `noscript.css`: Projektdetails stehen offen da, das Handy-Menü wird zur Zeile, und Knöpfe ohne Funktion (Sprachwechsel, «Mehr erfahren», Live-Vorschau) verschwinden. Werdegang und «Tresor» zeigen ihren Inhalt ohnehin auch ohne Skript.
 - **Barrierefreiheit geprüft.** Überschriften in fester Reihenfolge, Landmarken, sichtbarer Fokus, `aria-expanded` an allen Klappknöpfen, Fehlermeldungen im Formular mit `aria-describedby` und `aria-live`. Die Tests prüfen die Seite mit axe nach WCAG 2.2 AA, hell und dunkel. Dabei fiel das Etikett «Jurypreis» auf (Kontrast 4,2:1); es hat jetzt ein dunkleres Petrol.
 - **Ladezeit.** Alle Skripte haben `defer`: Sie laden parallel zum HTML und blockieren die erste Anzeige nicht. D3 und die GreenRoute-App laden erst bei Bedarf, Bilder weiter unten erst beim Scrollen.
+
+## JavaScript-Module
+
+Das JavaScript liegt im Ordner `js/` als ES-Module (`<script type="module">`), ohne Bundler und ohne Build-Schritt. Jede Datei ist für einen Teil der Seite zuständig, und was sie nicht exportiert, bleibt privat. Globale Variablen gibt es keine mehr.
+
+| Modul | Aufgabe |
+|-------|---------|
+| `main.js` | Einstieg: importiert alle Module und ruft ihre Start-Funktionen in fester Reihenfolge auf |
+| `sprache.js` | Übersetzungen laden, Texte tauschen, Zahlen im Format der Sprache; meldet Sprachwechsel an die anderen Module |
+| `github.js` | GitHub-API: Pagination, Sprachen pro Repository, Zwischenspeicher; meldet, sobald die Daten da sind |
+| `repo-liste.js` | Seitenleiste «Zuletzt auf GitHub» |
+| `diagramm.js` | Diagramm «Woraus meine Projekte bestehen» mit D3.js, Legende, Tooltip und Tabelle |
+| `tresor.js` | «Tresor» für Projekt Transparenz |
+| `projekte.js` | Projektdetails aufklappen, GreenRoute-Live-Vorschau, Balken im GreenRoute-Vergleich |
+| `bild-zoom.js` | Bilder gross im `<dialog>` zeigen |
+| `zeitachse.js` | Werdegang als Zeitachse |
+| `formular.js` | Kontaktformular prüfen und senden |
+| `menu.js` | Menü auf dem Handy |
+| `scroll.js` | Lesefortschritt, aktiver Menüpunkt, Knopf «Nach oben» |
+| `einblenden.js` | Weiches Einblenden von Bildern und Inhalten |
+| `footer.js` | Jahr und Ortszeit Bern |
+| `hilfen.js` | Gemeinsame Hilfen (reduzierte Bewegung, Zeitangaben wie «vor 3 Stunden») |
+
+- **Keine Abhängigkeiten im Kreis.** `sprache.js` und `github.js` liefern Daten und kennen die anderen Module nicht. Wer etwas anzeigt, meldet dort eine Funktion an (`beiSprachwechsel(…)`, `beiGithubDaten(…)`) und wird aufgerufen, sobald sich etwas ändert (Beobachter-Muster). Ein neuer Teil der Seite braucht so nur eine neue Datei und eine Zeile in `main.js`.
+- **Nichts passiert beim Import.** Jedes Modul stellt eine Start-Funktion bereit (`starteMenu()`, `starteDiagramm()` …). Die Reihenfolge steht an einer Stelle, in `main.js`; `starteSprache()` läuft zuerst, weil es die deutschen Texte sichert, bevor ein anderes Modul das DOM verändert.
+- **Gemeinsamer Zustand nur zum Lesen.** Die aktuelle Sprache und die GitHub-Daten sind als `export let` freigegeben: Andere Module sehen immer den aktuellen Wert, ändern kann ihn nur das Modul, dem er gehört.
+- **D3 bleibt ein klassisches Skript vom CDN** und wird erst bei Bedarf geladen (siehe oben, «Diagramm mit D3.js»). Die Content Security Policy erlaubt Module nur von der eigenen Seite.
 
 ## Statistik mit Anmeldung
 
@@ -81,7 +108,7 @@ Die Tests in `tests/` steuern einen echten Browser mit Playwright, einmal als De
 | Datei | Was geprüft wird |
 |-------|------------------|
 | `startseite.spec.js` | Seite lädt ohne JavaScript-Fehler und ohne CSP-Verstoss; die CSP erlaubt weder Inline-JavaScript noch Inline-CSS und steht vor allen Ressourcen, im HTML steht kein `style`-Attribut; axe findet keine Verstösse gegen WCAG 2.2 AA (hell und dunkel); bei 320 px Breite kein seitlicher Bildlauf, auch mit allen Details offen; ohne JavaScript bleibt alles erreichbar |
-| `bedienung.spec.js` | Sprachwechsel (bleibt nach dem Neuladen), Handy-Menü mit Escape und Fokus zurück, Projektdetails, Balkenbreite im GreenRoute-Vergleich aus den Minuten, GreenRoute-Vorschau erst auf Klick, Bild-Zoom, Kontaktformular mit Fehlermeldungen und erfolgreichem Versand |
+| `bedienung.spec.js` | Sprachwechsel (bleibt nach dem Neuladen, auch für Texte, die JavaScript setzt), Handy-Menü mit Escape und Fokus zurück, Projektdetails, Zeitachse, Tresor, Balkenbreite im GreenRoute-Vergleich aus den Minuten, GreenRoute-Vorschau erst auf Klick, Bild-Zoom, Kontaktformular mit Fehlermeldungen und erfolgreichem Versand |
 | `github.spec.js` | Pagination über den `Link`-Header, Sprachen nur für eigene Repos mit Code, Zwischenspeicher (beim zweiten Besuch keine Anfrage), Diagramm mit D3 samt Legende und Tabelle, Hinweis bei gesperrter API, Tabelle statt Diagramm ohne D3 |
 | `fehlerseite.spec.js` | Status 404, `noindex`, Design auch in tiefen Pfaden (keine fehlende Datei), Weg zurück zur Startseite, axe hell und dunkel |
 
@@ -96,13 +123,13 @@ GitHub, Web3Forms, jsDelivr und die GreenRoute-App sind in `tests/hilfen.js` nac
 
 ## Lokal ansehen
 
-Wegen `fetch()` die Seite über einen lokalen Server öffnen, nicht per Doppelklick:
+Die Seite über einen lokalen Server öffnen, nicht per Doppelklick: `fetch()` und ES-Module funktionieren nicht mit `file://`. Am einfachsten mit dem Testserver, der die Seite wie GitHub Pages ausliefert (nur Node, keine Pakete nötig):
 
 ```bash
-python -m http.server 8000
+node tests/server.js
 ```
 
-Danach http://localhost:8000 im Browser öffnen.
+Danach http://localhost:4173/Portfoliopage/ im Browser öffnen. Es geht auch mit `python -m http.server 8000` (dann http://localhost:8000), solange der Server `.js`-Dateien als JavaScript ausliefert.
 
 Tests lokal ausführen (Node 24):
 

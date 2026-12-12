@@ -1,4 +1,4 @@
-// Daten von der GitHub-API (script.js Teil 5) und das D3-Diagramm (Teil 13):
+// Daten von der GitHub-API (js/github.js, js/repo-liste.js) und das D3-Diagramm (js/diagramm.js):
 // Pagination, Kombination, Zwischenspeicher und was passiert, wenn GitHub oder D3 fehlen.
 const { test, expect } = require("@playwright/test");
 const { attrappen, REPO_LISTE } = require("./hilfen");

@@ -167,7 +167,7 @@ textarea {
     caret-color: var(--color-accent);
 }
 
-/* Bilder, die noch laden, blenden weich ein (Klasse von script.js, Teil 7) */
+/* Bilder, die noch laden, blenden weich ein (Klasse von js/einblenden.js) */
 img {
     transition: opacity 0.6s var(--ease);
 }
@@ -247,7 +247,7 @@ img {
 }
 
 
-/* ---------- Lesefortschritt oben (Breite setzt script.js) ---------- */
+/* ---------- Lesefortschritt oben (Breite setzt js/scroll.js) ---------- */
 .scroll-progress {
     position: fixed;
     top: 0;
@@ -280,7 +280,7 @@ img {
     transition: border-color 0.3s, background-color 0.3s;
 }
 
-/* Sobald gescrollt wurde (Klasse von script.js): feine Linie */
+/* Sobald gescrollt wurde (Klasse von js/scroll.js): feine Linie */
 .site-header.is-scrolled {
     border-bottom-color: var(--color-line);
 }
@@ -528,7 +528,7 @@ img {
     text-decoration: none;
 }
 
-/* Menüpunkt des Abschnitts, der gerade sichtbar ist (script.js) */
+/* Menüpunkt des Abschnitts, der gerade sichtbar ist (js/scroll.js) */
 .nav-list a[aria-current="true"] {
     color: var(--color-accent);
 }
@@ -1045,7 +1045,7 @@ main > section > h2::before {
 }
 
 /* ---------- Werdegang als Zeitachse ----------
-   Alle Balken liegen auf derselben Jahresachse. script.js (Teil 10) setzt:
+   Alle Balken liegen auf derselben Jahresachse. js/zeitachse.js setzt:
    --tl-start / --tl-span  Beginn und Länge der Achse in Jahren (an .timeline)
    --heute                 heutiges Datum als Dezimaljahr (an .timeline)
    --von / --bis           Beginn und Ende einer Station (an .tl-row)
@@ -1215,7 +1215,7 @@ main > section > h2::before {
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--farbe) 60%, transparent);
 }
 
-/* Balken wachsen von links, sobald die Zeitachse ins Bild kommt (Klasse von script.js) */
+/* Balken wachsen von links, sobald die Zeitachse ins Bild kommt (Klasse von js/zeitachse.js) */
 .timeline.is-drawn .tl-bar {
     transform: translateY(-50%) scaleX(1);
 }
@@ -1324,7 +1324,7 @@ main > section > h2::before {
     letter-spacing: 0.06em;
 }
 
-/* ---------- Diagramm «Woraus meine Projekte bestehen» (D3, script.js Teil 13) ----------
+/* ---------- Diagramm «Woraus meine Projekte bestehen» (D3, js/diagramm.js) ----------
    Eine Farbe pro Sprache, fest zugeordnet. Hell und dunkel sind eigene, geprüfte Stufen
    derselben Farbtöne (nicht einfach umgekehrt). Text trägt nie die Datenfarbe. */
 .code-chart {
@@ -1976,7 +1976,7 @@ code {
 }
 
 /* Eine Zeile: Balken (Breite = --w) und Wert mit fester Breite, damit die Skala in allen Zeilen gleich ist.
-   --w setzt script.js (Teil 4) aus der Fahrzeit. Ohne JavaScript gilt der Ersatzwert:
+   --w setzt js/projekte.js aus der Fahrzeit. Ohne JavaScript gilt der Ersatzwert:
    ein Farbpunkt so gross wie in der Legende, die Zahl steht daneben. */
 .bars > div {
     display: grid;
@@ -2075,8 +2075,8 @@ code {
 }
 
 
-/* ---------- Bilder vergrössern (script.js, Teil 12) ----------
-   script.js legt jedes Projektbild in einen Knopf (.zoom). Eine kleine Lupe in der Ecke zeigt,
+/* ---------- Bilder vergrössern (js/bild-zoom.js) ----------
+   Das Modul legt jedes Projektbild in einen Knopf (.zoom). Eine kleine Lupe in der Ecke zeigt,
    dass man es antippen kann: mit Maus beim Überfahren, auf Touch-Geräten immer. */
 .zoom {
     position: relative;
@@ -2134,7 +2134,7 @@ code {
     }
 }
 
-/* Der Dialog füllt den Bildschirm; ein Tippen irgendwo schliesst ihn (script.js) */
+/* Der Dialog füllt den Bildschirm; ein Tippen irgendwo schliesst ihn (js/bild-zoom.js) */
 .lightbox[open] {
     display: grid;
     place-items: center;
@@ -2218,7 +2218,7 @@ html:has(.lightbox[open]) {
 
 /* ---------- In Arbeit: Projekt Transparenz als Tresor ----------
    Gestrichelter Rand = Baustelle. Der Text steht in Monospace, damit Chiffre und Klartext
-   Zeichen für Zeichen gleich breit sind und beim Entschlüsseln nichts springt (script.js, Teil 11). */
+   Zeichen für Zeichen gleich breit sind und beim Entschlüsseln nichts springt (js/tresor.js). */
 .vault {
     position: relative;
     overflow: hidden;
@@ -2591,7 +2591,7 @@ html:has(.lightbox[open]) {
     resize: vertical;
 }
 
-/* Rote Umrandung, wenn script.js ein Feld als fehlerhaft markiert */
+/* Rote Umrandung, wenn js/formular.js ein Feld als fehlerhaft markiert */
 .field .is-invalid,
 .field .is-invalid:hover {
     border-color: var(--color-error);
@@ -2746,7 +2746,7 @@ html:has(.lightbox[open]) {
 }
 
 
-/* ---------- Knopf «Nach oben» (script.js, Teil 8) ----------
+/* ---------- Knopf «Nach oben» (js/scroll.js) ----------
    Zuerst unsichtbar und nicht fokussierbar (visibility), erscheint nach etwas Scrollen. */
 .to-top {
     position: fixed;
@@ -2815,7 +2815,7 @@ html:has(.lightbox[open]) {
 
 
 /* ---------- Einblenden beim Scrollen ---------- */
-/* script.js gibt Elementen unterhalb des Bildschirms die Klasse .reveal
+/* js/einblenden.js gibt Elementen unterhalb des Bildschirms die Klasse .reveal
    und ergänzt .is-visible, sobald sie ins Bild kommen. Ohne JavaScript
    bleibt alles normal sichtbar. */
 .reveal {
