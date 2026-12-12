@@ -1,4 +1,4 @@
-// Bedienung: Sprachwechsel, Menü, Projektdetails, Live-Vorschau, Bild-Zoom und Kontaktformular.
+// Bedienung: Sprachwechsel, Menü, Projektdetails, Zeitachse, Tresor, Live-Vorschau, Bild-Zoom und Kontaktformular.
 const { test, expect } = require("@playwright/test");
 const { attrappen, sammleFehler } = require("./hilfen");
 
@@ -15,6 +15,13 @@ test("Sprachwechsel übersetzt die Seite und merkt sich die Wahl", async ({ page
     await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
     await expect(kontakt).toHaveText("Contact");
     await expect(page.locator('.lang-switch button[data-lang="en"]')).toHaveAttribute("aria-pressed", "true");
+
+    // Auch Texte, die erst JavaScript setzt, wechseln mit: Jedes Modul hat sich dafür
+    // beim Sprachmodul angemeldet (beiSprachwechsel in js/sprache.js)
+    await expect(page.locator(".details-toggle").first()).toHaveText("Learn more");
+    await expect(page.locator("#nav-toggle-text")).toHaveText("Open menu");
+    await expect(page.locator("#vault .vault-toggle-text")).toHaveText("Decrypt");
+    await expect(page.locator(".lightbox-close")).toHaveAttribute("aria-label", "Close");
 
     // Nach dem Neuladen bleibt Englisch (localStorage)
     await page.reload();
@@ -66,6 +73,52 @@ test("Projektdetails klappen auf und zu", async ({ page }) => {
     await knopf.click();
     await expect(details).toBeHidden();
     await expect(knopf).toHaveText("Mehr erfahren");
+});
+
+test("Werdegang wird zur Zeitachse: Jahresachse, Positionen und laufende Stationen", async ({ page }) => {
+    await page.goto("./");
+    const zeitachse = page.locator("#werdegang");
+    await expect(zeitachse).toHaveClass(/is-ready/);
+
+    // Achse vom ersten geraden Jahr (2016) bis nach dem spätesten Ende, eine Jahreszahl alle zwei Jahre
+    await expect(zeitachse.locator(".tl-ticks span"))
+        .toHaveText(["2016", "2018", "2020", "2022", "2024", "2026", "2028"]);
+
+    // Jede Zeile gibt Beginn und Ende aus data-von / data-bis als CSS-Variable weiter.
+    // Stationen, die nach «heute» enden, sind als laufend markiert.
+    const zeilen = await zeitachse.locator(".tl-row").evaluateAll(function (elemente) {
+        const heute = parseFloat(elemente[0].closest(".timeline").style.getPropertyValue("--heute"));
+        return elemente.map(function (el) {
+            return {
+                vonStimmt: el.style.getPropertyValue("--von") === String(parseFloat(el.dataset.von)),
+                laufendStimmt: el.classList.contains("is-laufend") === (parseFloat(el.dataset.bis) > heute)
+            };
+        });
+    });
+    expect(zeilen).toHaveLength(7);
+    for (const zeile of zeilen) {
+        expect(zeile).toEqual({ vonStimmt: true, laufendStimmt: true });
+    }
+});
+
+test("Tresor entschlüsselt auf Klick und zeigt den letzten Stand von GitHub", async ({ page }) => {
+    await page.goto("./");
+    const tresor = page.locator("#vault");
+    const knopf = tresor.locator(".vault-toggle");
+    const schritte = page.locator("#vault-more");
+
+    // Verschlossen: die Schritte sind verborgen
+    await expect(knopf).toHaveAttribute("aria-expanded", "false");
+    await expect(schritte).toBeHidden();
+    await expect(tresor.locator(".vault-stamp")).toHaveText("Unter Verschluss");
+    // «Zuletzt daran gearbeitet» kommt aus denselben GitHub-Daten wie Seitenleiste und Diagramm
+    await expect(tresor.locator(".vault-heartbeat")).toHaveText(/^Zuletzt daran gearbeitet: \S/);
+
+    await knopf.click();
+    await expect(knopf).toHaveAttribute("aria-expanded", "true");
+    await expect(schritte).toBeVisible();
+    await expect(knopf).toHaveText("Wieder verschliessen");
+    await expect(tresor.locator(".vault-stamp")).toHaveText("Vorschau freigegeben");
 });
 
 test("Balken im GreenRoute-Vergleich sind so breit wie ihre Fahrzeit", async ({ page }) => {
