@@ -9,10 +9,10 @@
          Eingeschleuster Code (XSS) läuft so nicht, denn es gibt kein JavaScript im HTML selbst,
          nur eigene Dateien und genau eine fremde Datei (D3, zusätzlich mit SRI gesichert).
          connect-src: alle Dienste, mit denen script.js spricht (GitHub, Web3Forms, Statistik).
-         style-src-attr: nur für die style-Attribute der Balken im GreenRoute-Vergleich (--w).
+         style-src 'self': CSS nur aus eigenen Dateien, also weder style-Blöcke im HTML noch style-Attribute.
          GitHub Pages erlaubt keine eigenen HTTP-Header, deshalb steht die Regel als Meta-Tag. -->
     <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://api.web3forms.com https://jonas-portfolio-analytics.jonas-bader-analytics.workers.dev; frame-src https://jonasbader7.github.io; form-action https://api.web3forms.com; base-uri 'self'; object-src 'none'">
+        content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://api.web3forms.com https://jonas-portfolio-analytics.jonas-bader-analytics.workers.dev; frame-src https://jonasbader7.github.io; form-action https://api.web3forms.com; base-uri 'self'; object-src 'none'">
     <meta name="referrer" content="strict-origin-when-cross-origin">
 
     <meta name="description"
@@ -288,7 +288,9 @@
                                 </div>
 
                                 <!-- Vier Beispiele aus der Web-App (Stand V19, 12.11.2026), je eins pro Hindernisart.
-                                     Balken: gemeinsame Skala 0–25 min (--w = Minuten / 25). -->
+                                     Balken: gemeinsame Skala 0–25 min (data-skala). Die Breite steht nicht im HTML:
+                                     script.js rechnet sie aus der Fahrzeit (data-zahl) und der Skala, deshalb
+                                     braucht die Seite kein style-Attribut. Ohne JavaScript bleibt ein Farbpunkt. -->
                                 <section class="examples" aria-labelledby="bors-ex-title">
                                     <h4 id="bors-ex-title" data-i18n="bors.exTitle">Vier Beispiele aus der Web-App</h4>
                                     <p class="examples-intro" data-i18n="bors.exIntro">Fahrzeit in Minuten. Verglichen wird mit
@@ -299,7 +301,7 @@
                                         <li class="bar-gr" data-i18n="bors.exGr">Feuerwehr mit GreenRoute</li>
                                         <li class="bar-naive" data-i18n="bors.exNaive">Feuerwehr fährt wie das Auto und wendet</li>
                                     </ul>
-                                    <ol class="example-list">
+                                    <ol class="example-list" data-skala="25">
                                         <li class="example">
                                             <p class="example-head">
                                                 <a href="https://jonasbader7.github.io/GreenRoute/#s1" data-i18n="bors.ex1">Höhe: Unterführung Liebewil, 3,50&nbsp;m</a>
@@ -307,9 +309,9 @@
                                                 <span class="example-save">−<span data-zahl="10">10</span> min</span>
                                             </p>
                                             <dl class="bars">
-                                                <div class="bar-car" style="--w: 25.6%"><dt data-i18n="bors.exCar">Auto / Notarzt</dt><dd><span data-zahl="6.4">6,4</span> min</dd></div>
-                                                <div class="bar-gr" style="--w: 55.2%"><dt data-i18n="bors.exGr">Feuerwehr mit GreenRoute</dt><dd><span data-zahl="13.8">13,8</span> min</dd></div>
-                                                <div class="bar-naive" style="--w: 96.4%"><dt data-i18n="bors.exNaive">Feuerwehr fährt wie das Auto und wendet</dt><dd><span data-zahl="24.1">24,1</span> min</dd></div>
+                                                <div class="bar-car"><dt data-i18n="bors.exCar">Auto / Notarzt</dt><dd><span data-zahl="6.4">6,4</span> min</dd></div>
+                                                <div class="bar-gr"><dt data-i18n="bors.exGr">Feuerwehr mit GreenRoute</dt><dd><span data-zahl="13.8">13,8</span> min</dd></div>
+                                                <div class="bar-naive"><dt data-i18n="bors.exNaive">Feuerwehr fährt wie das Auto und wendet</dt><dd><span data-zahl="24.1">24,1</span> min</dd></div>
                                             </dl>
                                         </li>
                                         <li class="example">
@@ -319,9 +321,9 @@
                                                 <span class="example-save">−<span data-zahl="3">3</span> min</span>
                                             </p>
                                             <dl class="bars">
-                                                <div class="bar-car" style="--w: 26.4%"><dt data-i18n="bors.exCar">Auto / Notarzt</dt><dd><span data-zahl="6.6">6,6</span> min</dd></div>
-                                                <div class="bar-gr" style="--w: 32.4%"><dt data-i18n="bors.exGr">Feuerwehr mit GreenRoute</dt><dd><span data-zahl="8.1">8,1</span> min</dd></div>
-                                                <div class="bar-naive" style="--w: 44%"><dt data-i18n="bors.exNaive">Feuerwehr fährt wie das Auto und wendet</dt><dd><span data-zahl="11.0">11,0</span> min</dd></div>
+                                                <div class="bar-car"><dt data-i18n="bors.exCar">Auto / Notarzt</dt><dd><span data-zahl="6.6">6,6</span> min</dd></div>
+                                                <div class="bar-gr"><dt data-i18n="bors.exGr">Feuerwehr mit GreenRoute</dt><dd><span data-zahl="8.1">8,1</span> min</dd></div>
+                                                <div class="bar-naive"><dt data-i18n="bors.exNaive">Feuerwehr fährt wie das Auto und wendet</dt><dd><span data-zahl="11.0">11,0</span> min</dd></div>
                                             </dl>
                                         </li>
                                         <li class="example">
@@ -331,9 +333,9 @@
                                                 <span class="example-save">−<span data-zahl="7">7</span> min</span>
                                             </p>
                                             <dl class="bars">
-                                                <div class="bar-car" style="--w: 31.2%"><dt data-i18n="bors.exCar">Auto / Notarzt</dt><dd><span data-zahl="7.8">7,8</span> min</dd></div>
-                                                <div class="bar-gr" style="--w: 35.6%"><dt data-i18n="bors.exGr">Feuerwehr mit GreenRoute</dt><dd><span data-zahl="8.9">8,9</span> min</dd></div>
-                                                <div class="bar-naive" style="--w: 62.4%"><dt data-i18n="bors.exNaive">Feuerwehr fährt wie das Auto und wendet</dt><dd><span data-zahl="15.6">15,6</span> min</dd></div>
+                                                <div class="bar-car"><dt data-i18n="bors.exCar">Auto / Notarzt</dt><dd><span data-zahl="7.8">7,8</span> min</dd></div>
+                                                <div class="bar-gr"><dt data-i18n="bors.exGr">Feuerwehr mit GreenRoute</dt><dd><span data-zahl="8.9">8,9</span> min</dd></div>
+                                                <div class="bar-naive"><dt data-i18n="bors.exNaive">Feuerwehr fährt wie das Auto und wendet</dt><dd><span data-zahl="15.6">15,6</span> min</dd></div>
                                             </dl>
                                         </li>
                                         <li class="example">
@@ -343,9 +345,9 @@
                                                 <span class="example-save">−<span data-zahl="4">4</span> min</span>
                                             </p>
                                             <dl class="bars">
-                                                <div class="bar-car" style="--w: 13.6%"><dt data-i18n="bors.exCar">Auto / Notarzt</dt><dd><span data-zahl="3.4">3,4</span> min</dd></div>
-                                                <div class="bar-gr" style="--w: 18.8%"><dt data-i18n="bors.exGr">Feuerwehr mit GreenRoute</dt><dd><span data-zahl="4.7">4,7</span> min</dd></div>
-                                                <div class="bar-naive" style="--w: 33.2%"><dt data-i18n="bors.exNaive">Feuerwehr fährt wie das Auto und wendet</dt><dd><span data-zahl="8.3">8,3</span> min</dd></div>
+                                                <div class="bar-car"><dt data-i18n="bors.exCar">Auto / Notarzt</dt><dd><span data-zahl="3.4">3,4</span> min</dd></div>
+                                                <div class="bar-gr"><dt data-i18n="bors.exGr">Feuerwehr mit GreenRoute</dt><dd><span data-zahl="4.7">4,7</span> min</dd></div>
+                                                <div class="bar-naive"><dt data-i18n="bors.exNaive">Feuerwehr fährt wie das Auto und wendet</dt><dd><span data-zahl="8.3">8,3</span> min</dd></div>
                                             </dl>
                                         </li>
                                     </ol>
