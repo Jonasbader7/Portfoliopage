@@ -8,7 +8,7 @@
     <!-- Content Security Policy (CSP): Der Browser lädt und führt nur aus, was hier steht.
          Eingeschleuster Code (XSS) läuft so nicht, denn es gibt kein JavaScript im HTML selbst,
          nur eigene Dateien und genau eine fremde Datei (D3, zusätzlich mit SRI gesichert).
-         connect-src: alle Dienste, mit denen script.js spricht (GitHub, Web3Forms, Statistik).
+         connect-src: alle Dienste, mit denen das JavaScript spricht (GitHub, Web3Forms, Statistik).
          style-src 'self': CSS nur aus eigenen Dateien, also weder style-Blöcke im HTML noch style-Attribute.
          GitHub Pages erlaubt keine eigenen HTTP-Header, deshalb steht die Regel als Meta-Tag. -->
     <meta http-equiv="Content-Security-Policy"
@@ -75,20 +75,20 @@
     <!--
         Mehrsprachigkeit: Deutsch steht direkt im HTML.
         Elemente mit data-i18n="schluessel" bekommen beim Sprachwechsel den Text
-        aus lang/en.json oder lang/fr.json (script.js, Teil 1).
+        aus lang/en.json oder lang/fr.json (js/sprache.js).
         data-i18n-alt und data-i18n-aria übersetzen alt-Texte und aria-labels.
     -->
 
     <a href="#main" class="skip-link" data-i18n="nav.skip">Zum Inhalt springen</a>
 
-    <!-- Dünner Balken oben: zeigt, wie weit man gescrollt hat (script.js, Teil 8) -->
+    <!-- Dünner Balken oben: zeigt, wie weit man gescrollt hat (js/scroll.js) -->
     <div class="scroll-progress" aria-hidden="true"></div>
 
     <!-- ===== Kopfzeile mit Navigation ===== -->
     <header class="site-header">
         <a href="#top" class="logo">JB</a>
 
-        <!-- Nur auf dem Handy sichtbar: klappt die Navigation auf und zu (script.js) -->
+        <!-- Nur auf dem Handy sichtbar: klappt die Navigation auf und zu (js/menu.js) -->
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hauptnav">
             <span class="nav-toggle-bar" aria-hidden="true"></span>
             <span class="visually-hidden" id="nav-toggle-text">Menü öffnen</span>
@@ -178,7 +178,7 @@
 
                 <!-- Werdegang als Zeitachse: Balken auf einer gemeinsamen Jahresachse zeigen, was sich
                      überschneidet. Beginn und Ende stehen als Dezimaljahr in data-von / data-bis
-                     (2016.583 = August 2016); script.js, Teil 10, setzt daraus die Positionen. -->
+                     (2016.583 = August 2016); js/zeitachse.js setzt daraus die Positionen. -->
                 <h3 class="about-subtitle" data-i18n="about.cvTitle">Werdegang</h3>
                 <div class="timeline" id="werdegang">
                     <ul class="tl-legend">
@@ -267,7 +267,7 @@
                                 <li data-i18n="tag.geodata">Geodaten</li>
                             </ul>
 
-                            <!-- Zusatzinfos: per Knopf auf- und zuklappen (script.js) -->
+                            <!-- Zusatzinfos: per Knopf auf- und zuklappen (js/projekte.js) -->
                             <div class="project-details" id="details-bors" hidden>
                                 <div class="details-grid">
                                     <figure>
@@ -289,7 +289,7 @@
 
                                 <!-- Vier Beispiele aus der Web-App (Stand V19, 12.11.2026), je eins pro Hindernisart.
                                      Balken: gemeinsame Skala 0–25 min (data-skala). Die Breite steht nicht im HTML:
-                                     script.js rechnet sie aus der Fahrzeit (data-zahl) und der Skala, deshalb
+                                     js/projekte.js rechnet sie aus der Fahrzeit (data-zahl) und der Skala, deshalb
                                      braucht die Seite kein style-Attribut. Ohne JavaScript bleibt ein Farbpunkt. -->
                                 <section class="examples" aria-labelledby="bors-ex-title">
                                     <h4 id="bors-ex-title" data-i18n="bors.exTitle">Vier Beispiele aus der Web-App</h4>
@@ -398,7 +398,7 @@
                                     </li>
                                 </ol>
 
-                                <!-- Die Live-App wird erst auf Klick geladen, weil sie gross ist (script.js) -->
+                                <!-- Die Live-App wird erst auf Klick geladen, weil sie gross ist (js/projekte.js) -->
                                 <div class="live-preview" id="bors-live">
                                     <button type="button" class="button-secondary" id="bors-live-button" data-analytics-event="demo:greenroute_preview"
                                         data-i18n="bors.live">Live-Vorschau hier laden</button>
@@ -529,7 +529,7 @@
 
                 <!-- In Arbeit: Projekt Transparenz als «Tresor». Ohne JavaScript steht alles offen da.
                      Mit JavaScript erscheint der Text verschlüsselt und wird per Knopf entschlüsselt;
-                     «Zuletzt daran gearbeitet» kommt aus der GitHub-API (script.js, Teil 11). -->
+                     «Zuletzt daran gearbeitet» kommt aus der GitHub-API (js/tresor.js). -->
                 <h3 class="section-label" data-i18n="projects.wip">In Arbeit</h3>
                 <article class="vault" id="vault" aria-labelledby="vault-title">
                     <div class="vault-head">
@@ -716,7 +716,7 @@
                 </ul>
 
                 <!-- Woraus meine Projekte bestehen: Sprachen pro Repository, live von der GitHub-API.
-                     D3.js zeichnet die Balken (script.js, Teil 13). Das Skelett hält den Platz frei,
+                     D3.js zeichnet die Balken (js/diagramm.js). Das Skelett hält den Platz frei,
                      damit nichts springt; die Tabelle funktioniert auch ohne D3. -->
                 <figure class="code-chart" id="code-chart" aria-labelledby="code-chart-title">
                     <figcaption class="chart-head">
@@ -760,7 +760,7 @@
                 </p>
 
                 <!-- novalidate: die Prüfung macht unser JavaScript, damit die Meldungen einheitlich aussehen.
-                     Der Versand läuft über den Dienst Web3Forms (script.js, Teil 6). Ohne JavaScript schickt
+                     Der Versand läuft über den Dienst Web3Forms (js/formular.js). Ohne JavaScript schickt
                      der Browser das Formular direkt an Web3Forms (action, method="post"); die Eingaben
                      landen so nie als ?name=… in der Adresszeile. -->
                 <form id="kontaktformular" class="contact-form" action="https://api.web3forms.com/submit"
@@ -817,7 +817,7 @@
                 <p data-i18n="side.outsideText">Triathlon, Unihockey, Klettern, Klavier</p>
             </section>
 
-            <!-- Wird per fetch() von der GitHub-API gefüllt und eine Stunde zwischengespeichert (script.js) -->
+            <!-- Wird per fetch() von der GitHub-API gefüllt und eine Stunde zwischengespeichert (js/github.js, js/repo-liste.js) -->
             <section>
                 <h2 data-i18n="side.github">Zuletzt auf GitHub</h2>
                 <ul class="plain-list" id="repo-liste">
@@ -830,7 +830,7 @@
     </div>
 
 
-    <!-- Erscheint nach etwas Scrollen unten rechts (script.js, Teil 8) -->
+    <!-- Erscheint nach etwas Scrollen unten rechts (js/scroll.js) -->
     <a href="#top" class="to-top" aria-label="Nach oben" data-i18n-aria="toTop">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
             <path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" />
@@ -840,8 +840,8 @@
     <footer class="site-footer">
         <p>&copy; <span id="year"></span> Jonas Bader · <a href="https://github.com/Jonasbader7/Portfoliopage"
                 data-i18n="footer.code">Code auf GitHub</a></p>
-        <!-- Ortszeit in Bern, jede Minute aktualisiert (script.js, Teil 7).
-             datetime ist nur ein Platzhalter, damit das leere Element valide ist; script.js setzt Text und Zeit. -->
+        <!-- Ortszeit in Bern, jede Minute aktualisiert (js/footer.js).
+             datetime ist nur ein Platzhalter, damit das leere Element valide ist; js/footer.js setzt Text und Zeit. -->
         <p class="footer-ort flag-ch"><span class="visually-hidden" data-i18n="footer.localTime">Ortszeit</span>
             Bern <time id="bern-zeit" datetime="00:00"></time></p>
         <p><a href="analytics/datenschutz.html" data-i18n="footer.privacy">Datenschutz &amp; Analytics</a></p>
@@ -851,10 +851,12 @@
     <!-- Weltweite, aggregierte Analyse ohne Cookies und Nutzerkennungen, aktiv seit 7.11.2026.
          Ausschalten: in analytics-config.js endpoint: "" setzen. Details in analytics/README.md. -->
     <!-- defer: Die Skripte laden parallel zur Seite und laufen erst, wenn das HTML fertig gelesen ist,
-         in dieser Reihenfolge. So blockieren sie die erste Anzeige nicht (Lighthouse). -->
+         in dieser Reihenfolge. So blockieren sie die erste Anzeige nicht (Lighthouse).
+         type="module": js/main.js lädt die übrigen Module aus dem Ordner js/ über import nach.
+         Module warten von sich aus wie defer und laufen nach den beiden Skripten davor. -->
     <script src="analytics-config.js" defer></script>
     <script src="analytics-client.js" data-analytics-site="portfolio" defer></script>
-    <script src="script.js" defer></script>
+    <script type="module" src="js/main.js"></script>
 
 </body>
 

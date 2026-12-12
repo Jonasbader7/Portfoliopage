@@ -1,5 +1,5 @@
 /* Wird nur ohne JavaScript geladen (<noscript> im Kopf von index.html).
-   Was sonst script.js aufklappt oder füllt, ist hier direkt sichtbar. Knöpfe, die ohne
+   Was sonst das JavaScript (Ordner js/) aufklappt oder füllt, ist hier direkt sichtbar. Knöpfe, die ohne
    Skript nichts tun würden, verschwinden. So bleibt jeder Inhalt erreichbar.
    Eine eigene Datei statt <style> im HTML, weil die Content Security Policy Inline-CSS verbietet. */
 
