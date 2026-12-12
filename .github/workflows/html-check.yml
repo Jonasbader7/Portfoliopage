@@ -1,4 +1,4 @@
-# Prüft bei jedem Push, ob index.html und 404.html valides HTML sind (W3C-Validator "vnu").
+# Prüft bei jedem Push, ob index.html, 404.html und die Datenschutzseite valides HTML sind (W3C-Validator "vnu").
 name: HTML-Prüfung
 
 on:
@@ -19,5 +19,5 @@ jobs:
       - name: Validator installieren
         run: npm ci
 
-      - name: index.html und 404.html prüfen
+      - name: index.html, 404.html und Datenschutzseite prüfen
         run: npm run check:html
