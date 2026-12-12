@@ -2746,6 +2746,67 @@ html:has(.lightbox[open]) {
 }
 
 
+/* ---------- Datenschutzseite (analytics/datenschutz.html) ----------
+   Reiner Lesetext mit den Bausteinen der Startseite (Header, Etikett, Footer),
+   in einer schmalen Spalte für eine angenehme Zeilenlänge. Kein JavaScript. */
+.legal {
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: clamp(1.5rem, 5vw, 3.5rem) var(--gutter) clamp(2rem, 5vw, 3rem);
+}
+
+.legal > * {
+    max-width: 44rem;
+}
+
+.legal-back {
+    margin: 0 0 clamp(2rem, 6vw, 3.5rem);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+}
+
+/* Lange Wörter wie «Sicherheitsprotokolle» auf schmalen Handys trennen statt überlaufen lassen */
+.legal h1 {
+    margin: 0 0 1.75rem;
+    font-size: clamp(1.9rem, 5.5vw, 3rem);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    overflow-wrap: break-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+}
+
+.legal h2 {
+    margin: 2.5rem 0 0.6rem;
+    font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+.legal p {
+    margin: 0 0 1rem;
+}
+
+/* Das Wichtigste in Kürze: Fläche mit Akzentlinie links */
+.legal-note {
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 var(--radius-s) var(--radius-s) 0;
+    background: var(--color-accent-soft);
+    color: var(--color-text);
+}
+
+.legal .legal-stand {
+    margin: 2.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-muted);
+    font-size: 0.85rem;
+}
+
+
 /* ---------- Knopf «Nach oben» (js/scroll.js) ----------
    Zuerst unsichtbar und nicht fokussierbar (visibility), erscheint nach etwas Scrollen. */
 .to-top {
