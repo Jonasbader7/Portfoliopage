@@ -114,6 +114,13 @@ npm test
 
 Mit installiertem Microsoft Edge geht es ohne Browser-Download: `PW_CHANNEL=msedge npm test`.
 
+## KI-Einsatz
+
+Diese Seite ist zum grössten Teil mit Hilfe von KI entstanden, mit Claude Code (Anthropic).
+
+- **Von der KI** stammt der grösste Teil des Codes (HTML, CSS, JavaScript, Tests, Statistik-Backend) und der grösste Teil dieser README. Commits, an denen Claude mitgeschrieben hat, tragen in der Nachricht die Zeile `Co-Authored-By: Claude …`.
+- **Von mir** stammen die gezeigten Projekte, die Angaben zu meinem Werdegang, die Vorgaben, was die Seite zeigen und können soll, und der Entscheid, was übernommen und veröffentlicht wird.
+
 ## Bekannte Grenzen
 
 - Web3Forms erlaubt in der Gratisversion 250 Nachrichten pro Monat.
