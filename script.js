@@ -3,7 +3,7 @@
    1. Mehrsprachigkeit (Deutsch, Englisch, Französisch)
    2. Mobile Navigation (Menü auf-/zuklappen)
    3. Projektdetails auf-/zuklappen
-   4. GreenRoute-Live-Vorschau erst auf Klick laden
+   4. GreenRoute: Live-Vorschau erst auf Klick laden, Balkenbreite im Vergleich berechnen
    5. Daten von der GitHub-API (alle Seiten, Sprachen pro Repo, Zwischenspeicher)
    6. Kontaktformular prüfen und über Web3Forms senden
    7. Jahr und Ortszeit Bern im Footer, Bilder weich einblenden
@@ -240,7 +240,7 @@ detailKnoepfe.forEach(function (knopf) {
 });
 
 
-/* ---------- 4. GreenRoute-Live-Vorschau ---------- */
+/* ---------- 4. GreenRoute: Live-Vorschau und Balken im Vergleich ---------- */
 // Die GreenRoute-App ist gross. Sie wird deshalb erst geladen, wenn jemand darauf klickt.
 const liveButton = document.querySelector("#bors-live-button");
 
@@ -252,6 +252,19 @@ liveButton.addEventListener("click", function () {
 
     // Knopf durch die eingebettete App ersetzen
     liveButton.replaceWith(iframe);
+});
+
+// Balken im Vergleich «Vier Beispiele»: Die Breite steht nicht im HTML, sondern entsteht aus der
+// Fahrzeit selbst (data-zahl) und der gemeinsamen Skala in Minuten (data-skala an der Liste).
+// So gibt es jede Zahl nur an einer Stelle, und das HTML braucht kein style-Attribut.
+// Das CSS liest den Wert als --w; ohne JavaScript gilt dort ein Ersatzwert.
+document.querySelectorAll(".example-list[data-skala]").forEach(function (liste) {
+    const skala = Number(liste.dataset.skala);
+    liste.querySelectorAll(".bars > div").forEach(function (zeile) {
+        const minuten = Number(zeile.querySelector("[data-zahl]").dataset.zahl);
+        const anteil = Math.min(100, minuten / skala * 100);
+        zeile.style.setProperty("--w", anteil.toFixed(1) + "%");
+    });
 });
 
 

@@ -1975,7 +1975,9 @@ code {
     margin: 0;
 }
 
-/* Eine Zeile: Balken (Breite = --w) und Wert mit fester Breite, damit die Skala in allen Zeilen gleich ist */
+/* Eine Zeile: Balken (Breite = --w) und Wert mit fester Breite, damit die Skala in allen Zeilen gleich ist.
+   --w setzt script.js (Teil 4) aus der Fahrzeit. Ohne JavaScript gilt der Ersatzwert:
+   ein Farbpunkt so gross wie in der Legende, die Zahl steht daneben. */
 .bars > div {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 4.6rem;
@@ -1985,7 +1987,7 @@ code {
 
 .bars > div::before {
     content: "";
-    width: var(--w);
+    width: var(--w, 0.9rem);
     min-width: 4px;
     height: 0.6rem;
     border-radius: 999px;

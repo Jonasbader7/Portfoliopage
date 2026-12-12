@@ -68,6 +68,26 @@ test("Projektdetails klappen auf und zu", async ({ page }) => {
     await expect(knopf).toHaveText("Mehr erfahren");
 });
 
+test("Balken im GreenRoute-Vergleich sind so breit wie ihre Fahrzeit", async ({ page }) => {
+    await page.goto("./");
+    await page.locator('.details-toggle[aria-controls="details-bors"]').click();
+
+    // Erstes Beispiel: 6,4 / 13,8 / 24,1 Minuten auf der gemeinsamen Skala von 25 Minuten (data-skala)
+    const zeilen = page.locator("#details-bors .example").first().locator(".bars > div");
+    const anteile = await zeilen.evaluateAll(function (elemente) {
+        return elemente.map(function (el) { return el.style.getPropertyValue("--w"); });
+    });
+    expect(anteile).toEqual(["25.6%", "55.2%", "96.4%"]);
+
+    // Gezeichnet wird der Balken als ::before; seine Breite folgt dem Anteil
+    const pixel = await zeilen.evaluateAll(function (elemente) {
+        return elemente.map(function (el) { return parseFloat(getComputedStyle(el, "::before").width); });
+    });
+    expect(pixel[0]).toBeLessThan(pixel[1]);
+    expect(pixel[1]).toBeLessThan(pixel[2]);
+    expect(pixel[2] / pixel[0]).toBeCloseTo(24.1 / 6.4, 1);
+});
+
 test("GreenRoute-Vorschau lädt erst auf Klick und hält die CSP ein", async ({ page }) => {
     const fehler = await sammleFehler(page);
     await page.goto("./");

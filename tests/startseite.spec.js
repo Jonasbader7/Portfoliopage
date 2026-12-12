@@ -22,11 +22,17 @@ test("lädt ohne Fehler und ohne Verstoss gegen die Content Security Policy", as
     expect(fehler).toEqual([]);
 });
 
-test("CSP erlaubt kein Inline-JavaScript und steht vor allen Ressourcen", async ({ page }) => {
+test("CSP erlaubt weder Inline-JavaScript noch Inline-CSS und steht vor allen Ressourcen", async ({ page }) => {
     await attrappen(page);
-    await page.goto("./");
+    const antwort = await page.goto("./");
+
+    // Im ausgelieferten HTML steht kein einziges style-Attribut und kein <style>-Block
+    const quelltext = await antwort.text();
+    expect(quelltext).not.toMatch(/\sstyle\s*=/i);
+    expect(quelltext).not.toMatch(/<style[\s>]/i);
 
     const regel = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
+    expect(regel).not.toContain("unsafe-inline");
     const teile = Object.fromEntries(regel.split(";").map(function (teil) {
         const woerter = teil.trim().split(/\s+/);
         return [woerter[0], woerter.slice(1)];
