@@ -13,8 +13,8 @@ export let githubFehler = false; // true, wenn die API nicht erreichbar war und 
 const GITHUB_BENUTZER = "Jonasbader7";
 
 // Ohne Anmeldung erlaubt die GitHub-API nur 60 Abfragen pro Stunde und IP-Adresse. Eine Runde
-// braucht etwa sieben (1 Liste + 1 pro Repo mit Code). Damit alles auch in einem gemeinsamen Netz
-// (z. B. bei einer Präsentation) erscheint, wird das Ergebnis eine Stunde zwischengespeichert.
+// braucht mehrere Abfragen. Der Cache hilft bei weiteren Besuchen im selben Browser.
+// Für den ersten Besuch bei erschöpftem Limit gibt es github-stand.json.
 // «-v4»: neuer Aufbau (mit Sprachen), deshalb ein neuer Name; der alte Speicher wird gelöscht.
 const GITHUB_CACHE_KEY = "github-daten-v4";
 const GITHUB_CACHE_MS = 60 * 60 * 1000;
@@ -27,7 +27,8 @@ function leseGithubCache() {
     try {
         localStorage.removeItem("github-repos-v3"); // Speicher der früheren Version aufräumen
         const roh = localStorage.getItem(GITHUB_CACHE_KEY);
-        return roh ? JSON.parse(roh) : null;
+        const daten = roh ? JSON.parse(roh) : null;
+        return daten && Number.isFinite(daten.zeit) && Array.isArray(daten.repos) ? daten : null;
     } catch (fehler) {
         return null; // localStorage blockiert oder Inhalt beschädigt
     }
@@ -51,11 +52,11 @@ function naechsteSeite(linkHeader) {
 
 // Eine Liste der GitHub-API vollständig laden. GitHub liefert höchstens 100 Einträge pro Seite
 // und nennt die nächste Seite im Link-Header. Höchstens 10 Seiten, damit nie eine Endlosschleife entsteht.
-async function holeAlleSeiten(url) {
+async function holeAlleSeiten(url, signal) {
     const eintraege = [];
     let adresse = url;
     for (let seite = 0; adresse && seite < 10; seite++) {
-        const antwort = await fetch(adresse, { headers: { "Accept": "application/vnd.github+json" } });
+        const antwort = await fetch(adresse, { signal, headers: { "Accept": "application/vnd.github+json" } });
         if (!antwort.ok) {
             throw new Error("HTTP " + antwort.status);
         }
@@ -65,10 +66,10 @@ async function holeAlleSeiten(url) {
     return eintraege;
 }
 
-async function holeSprachen(repo) {
+async function holeSprachen(repo, signal) {
     // Repos ohne erkannte Sprache enthalten nur Text (README): keine Anfrage nötig
     if (!repo.language) return {};
-    const antwort = await fetch(repo.languages_url, { headers: { "Accept": "application/vnd.github+json" } });
+    const antwort = await fetch(repo.languages_url, { signal, headers: { "Accept": "application/vnd.github+json" } });
     if (!antwort.ok) {
         throw new Error("HTTP " + antwort.status);
     }
@@ -76,25 +77,45 @@ async function holeSprachen(repo) {
 }
 
 async function holeGithubDaten() {
+    // Ein gemeinsames Zeitbudget für alle Seiten und Sprachabfragen.
+    const signal = typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(8000) : undefined;
     const alle = await holeAlleSeiten(
-        "https://api.github.com/users/" + GITHUB_BENUTZER + "/repos?per_page=100&sort=pushed"
+        "https://api.github.com/users/" + GITHUB_BENUTZER + "/repos?per_page=100&sort=pushed", signal
     );
     const eigene = alle.filter(function (repo) {
         return !repo.fork && !REPOS_AUSGEBLENDET.includes(repo.name);
     });
-    // Datenkombination: Liste und Sprachen zusammenführen. Promise.all schickt alle Anfragen
-    // gleichzeitig ab; schlägt eine fehl, gilt die ganze Runde als fehlgeschlagen.
-    const sprachen = await Promise.all(eigene.map(holeSprachen));
+    // Eine fehlende Sprachabfrage darf die übrigen Projekte nicht ausblenden.
+    const sprachen = await Promise.allSettled(eigene.map(function (repo) {
+        return holeSprachen(repo, signal);
+    }));
+    const fehlend = sprachen.filter(function (ergebnis) { return ergebnis.status === "rejected"; }).length;
+    if (fehlend > 0 && fehlend === eigene.filter(function (repo) { return repo.language; }).length) {
+        throw new Error("Keine Sprachdaten verfügbar");
+    }
 
     const transparenz = alle.find(function (repo) { return repo.name === "Projekt-Transparenz"; });
     // Gespeichert wird nur, was die Seite braucht
     return {
         zeit: Date.now(),
+        fehlend,
         transparenz: transparenz ? transparenz.pushed_at : null,
         repos: eigene.map(function (repo, i) {
-            return { name: repo.name, html_url: repo.html_url, pushed_at: repo.pushed_at, sprachen: sprachen[i] };
+            return { name: repo.name, html_url: repo.html_url, pushed_at: repo.pushed_at, sprachen: sprachen[i].value || {} };
         })
     };
+}
+
+// Nur bei einem Ausfall laden. Dieser Stand wird nie als frische API-Antwort gespeichert.
+async function ladeErsatz(cache) {
+    if (cache) return { ...cache, quelle: "cache" };
+    const antwort = await fetch("github-stand.json");
+    if (!antwort.ok) throw new Error("Kein lokaler Datenstand");
+    const stand = await antwort.json();
+    if (!Number.isFinite(stand.zeit) || !Array.isArray(stand.repos) || !stand.repos.length) {
+        throw new Error("Ungültiger Datenstand");
+    }
+    return { ...stand, quelle: "datei" };
 }
 
 // Funktionen anderer Module, die aufgerufen werden, sobald die Daten da sind (oder feststeht, dass sie fehlen)
@@ -114,12 +135,13 @@ export async function ladeGithub() {
         // 2. Sonst bei GitHub nachfragen
         try {
             githubDaten = await holeGithubDaten();
-            schreibeGithubCache(githubDaten);
+            // Bei Teilausfällen beim nächsten Besuch erneut versuchen.
+            if (!githubDaten.fehlend) schreibeGithubCache(githubDaten);
         } catch (fehler) {
             // 3. GitHub nicht erreichbar (offline, API-Limit): lieber ältere Daten als keine
-            if (cache) {
-                githubDaten = cache;
-            } else {
+            try {
+                githubDaten = await ladeErsatz(cache);
+            } catch (ersatzFehler) {
                 githubFehler = true;
             }
         }

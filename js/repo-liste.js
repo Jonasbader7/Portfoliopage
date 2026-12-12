@@ -1,5 +1,5 @@
 /* Seitenleiste «Zuletzt auf GitHub»: die drei zuletzt bearbeiteten Repositories. */
-import { t, aktuelleSprache, sprachformat, beiSprachwechsel } from "./sprache.js";
+import { t, datenstand, aktuelleSprache, sprachformat, beiSprachwechsel } from "./sprache.js";
 import { githubDaten, githubFehler, beiGithubDaten } from "./github.js";
 
 // Schreibt die Liste in der aktuellen Sprache (Datum im Format der Sprache)
@@ -9,6 +9,9 @@ function zeigeRepos() {
         return; // lädt noch, Platzhalter bleibt stehen
     }
     liste.innerHTML = "";
+    const stand = document.querySelector("#repo-stand");
+    stand.textContent = githubDaten ? datenstand(githubDaten) : "";
+    stand.hidden = !stand.textContent;
 
     const repos = githubFehler ? [] : githubDaten.repos
         .slice()

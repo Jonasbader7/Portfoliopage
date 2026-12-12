@@ -1,0 +1,50 @@
+{
+    "zeit": 1797112140000,
+    "repos": [
+        {
+            "name": "Portfoliopage",
+            "html_url": "https://github.com/Jonasbader7/Portfoliopage",
+            "pushed_at": "2026-12-12T21:29:26Z",
+            "commit": "a7b403e050657aed2945d56c51c75519322f1e0a",
+            "sprachen": {
+                "HTML": 91737,
+                "JavaScript": 134230,
+                "PowerShell": 18901,
+                "SQL": 1062,
+                "CSS": 74447
+            }
+        },
+        {
+            "name": "GreenRoute",
+            "html_url": "https://github.com/Jonasbader7/GreenRoute",
+            "pushed_at": "2026-11-27T11:11:03Z",
+            "commit": "57917b8ad96d000cf358a100d4ab0c9e65cbe469",
+            "sprachen": {
+                "JavaScript": 229183,
+                "HTML": 278945,
+                "Python": 708162
+            }
+        },
+        {
+            "name": "SplitMate",
+            "html_url": "https://github.com/Jonasbader7/SplitMate",
+            "pushed_at": "2026-11-06T20:33:22Z",
+            "commit": "650a40a07b9ed107cc56253156ffd89fa4a838f2",
+            "sprachen": {
+                "Vue": 10734,
+                "JavaScript": 539,
+                "HTML": 212,
+                "TypeScript": 7562
+            }
+        },
+        {
+            "name": "life-expectancy-analysis-r",
+            "html_url": "https://github.com/Jonasbader7/life-expectancy-analysis-r",
+            "pushed_at": "2026-11-06T20:45:52Z",
+            "commit": "bc38a25446c45133242dd32e2afb78001696f319",
+            "sprachen": {
+                "R": 18114
+            }
+        }
+    ]
+}

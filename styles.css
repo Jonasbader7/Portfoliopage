@@ -922,7 +922,13 @@ main > section > h2::before {
     margin-top: 0.45rem;
 }
 
+#repo-stand {
+    margin-block: 0.5rem;
+    font-size: 0.8rem;
+}
+
 .plain-list a {
+    overflow-wrap: anywhere;
     color: var(--color-text);
     font-weight: 500;
     text-decoration: none;
@@ -1031,6 +1037,42 @@ main > section > h2::before {
     font-size: 0.78rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
+}
+
+.project-preview {
+    min-width: 0;
+}
+
+.project-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 1rem 0 1.5rem;
+}
+
+.project-metrics > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding-inline: 0.4rem;
+    text-align: center;
+}
+
+.project-metrics > div + div {
+    border-inline-start: 1px solid var(--color-line);
+}
+
+.project-metrics dt {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+}
+
+.project-metrics dd {
+    margin: 0;
+    font: 650 1.8rem/1 var(--font-display);
+    color: var(--color-accent);
 }
 
 .project-card-featured .project-meta {
@@ -1597,6 +1639,9 @@ main > section > h2::before {
 
 .code-chart.is-fallback .chart-plot,
 .code-chart.is-fallback .chart-legend,
+.code-chart.is-error .chart-table,
+.code-chart.is-error .chart-caption,
+.code-chart.is-error .chart-legend,
 .code-chart.is-error .chart-plot {
     display: none;
 }
@@ -3121,9 +3166,12 @@ html:has(.lightbox[open]) {
         align-content: start;
     }
 
+    .project-card-featured .project-preview {
+        grid-row: 1 / span 5;
+        align-self: start;
+    }
+
     .project-card-featured .project-image {
-        grid-row: 1 / span 6;
-        align-self: start; /* Bild nur so hoch wie nötig, nicht so hoch wie der Text */
         margin: 0;
         border: 1px solid var(--color-line);
         border-radius: var(--radius-s);

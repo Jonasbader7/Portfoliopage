@@ -1,6 +1,6 @@
 /* Diagramm «Woraus meine Projekte bestehen» (D3.js). */
 /* global d3 -- D3 kommt als klassisches Skript vom CDN und steht danach als globale Variable bereit (ladeD3) */
-import { t, aktuelleSprache, dezimalformat, beiSprachwechsel } from "./sprache.js";
+import { t, datenstand, aktuelleSprache, dezimalformat, beiSprachwechsel } from "./sprache.js";
 import { githubDaten, githubFehler, beiGithubDaten } from "./github.js";
 import { wenigBewegung, relativeZeit } from "./hilfen.js";
 
@@ -401,6 +401,11 @@ function zeichneSprachDiagramm() {
     }
 
     const zeilen = bereiteDiagrammDaten();
+    if (!zeilen.length) {
+        diagramm.classList.add("is-error");
+        meta.textContent = t("chart.empty");
+        return;
+    }
     const alleSprachen = new Set();
     let summe = 0;
     zeilen.forEach(function (zeile) {
@@ -412,6 +417,13 @@ function zeichneSprachDiagramm() {
         .replace("{sprachen}", alleSprachen.size)
         .replace("{groesse}", formatiereGroesse(summe))
         .replace("{zeit}", relativeZeit(githubDaten.zeit));
+
+    if (githubDaten.quelle) {
+        meta.textContent = datenstand(githubDaten);
+        if (githubDaten.quelle === "datei") meta.textContent += " · " + t("chart.files");
+    } else if (githubDaten.fehlend) {
+        meta.textContent += " · " + t("chart.partial");
+    }
 
     zeichneTabelle(zeilen);
 
