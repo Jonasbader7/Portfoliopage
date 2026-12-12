@@ -180,6 +180,10 @@
     "r.resultH": "Result",
     "r.result": "A share of smokers 10 percentage points higher goes along with a life expectancy about 1.25 years lower. In regions with above-average income, the relationship is about twice as steep (−1.7 instead of −0.9 years, interaction p = 0.005). The model explains 46% of the variation (R² = 0.46); I checked it with residual diagnostics.",
     "r.limit": "Because these are observational data, the analysis shows an association, not a causal effect.",
+    "ss.meta": "Team project · Digital Enterprise",
+    "ss.text": "Free time slots for the gondola instead of an hour in the queue. My model shows that the slots only help if guests arrive later in return.",
+    "ss.role": "<strong>My part:</strong> the queue model (Python, Excel) and a test of whether an AI agent can already reserve a seat on a booking page today.",
+
     "freddy.meta": "Entrepreneurship Week 2024",
     "freddy.award": "Jury award",
     "freddy.text": "Team video project (5 people) at the BFH Entrepreneurship Week.",
