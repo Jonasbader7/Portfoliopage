@@ -97,7 +97,7 @@ Drei GitHub Actions laufen bei jedem Push und Pull Request:
 
 | Action | Prüft |
 |--------|-------|
-| `html-check.yml` | `index.html` und `404.html` mit dem aktuellen W3C-Validator (`vnu-jar`) |
+| `html-check.yml` | `index.html`, `404.html` und `analytics/datenschutz.html` mit dem aktuellen W3C-Validator (`vnu-jar`) |
 | `playwright.yml` | alle End-to-End-Tests in Chromium, als Desktop und als Handy; bei Fehlern mit Bericht als Artefakt |
 | `analytics-check.yml` | Tests des Statistik-Backends (Ordner `analytics/`) |
 
@@ -111,6 +111,7 @@ Die Tests in `tests/` steuern einen echten Browser mit Playwright, einmal als De
 | `bedienung.spec.js` | Sprachwechsel (bleibt nach dem Neuladen, auch für Texte, die JavaScript setzt), Handy-Menü mit Escape und Fokus zurück, Projektdetails, Zeitachse, Tresor, Balkenbreite im GreenRoute-Vergleich aus den Minuten, GreenRoute-Vorschau erst auf Klick, Bild-Zoom, Kontaktformular mit Fehlermeldungen und erfolgreichem Versand |
 | `github.spec.js` | Pagination über den `Link`-Header, Sprachen nur für eigene Repos mit Code, Zwischenspeicher (beim zweiten Besuch keine Anfrage), Diagramm mit D3 samt Legende und Tabelle, Hinweis bei gesperrter API, Tabelle statt Diagramm ohne D3 |
 | `fehlerseite.spec.js` | Status 404, `noindex`, Design auch in tiefen Pfaden (keine fehlende Datei), Weg zurück zur Startseite, axe hell und dunkel |
+| `datenschutz.spec.js` | Datenschutzseite im Design der Startseite: kein Inline-CSS, kein JavaScript (CSP `script-src 'none'`), Weg zurück, Links zum Abschalten der Zählung, 320 px ohne seitlichen Bildlauf, axe hell und dunkel |
 
 GitHub, Web3Forms, jsDelivr und die GreenRoute-App sind in `tests/hilfen.js` nachgebaut (`page.route`). Die Tests laufen dadurch schnell, offline und unabhängig vom API-Limit. D3 kommt in den Tests aus `node_modules` in derselben Version; weil die Seite die Datei mit SRI lädt, prüft jeder Lauf nebenbei, dass der Hash im Code stimmt. `tests/server.js` liefert die Seite wie GitHub Pages unter `/Portfoliopage/` aus und antwortet auf unbekannte Adressen mit `404.html`.
 

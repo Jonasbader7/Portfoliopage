@@ -4,7 +4,7 @@
   "description": "Werkzeuge zum Prüfen der Portfolio-Seite (nur Entwicklung, die Seite selbst braucht kein npm)",
   "scripts": {
     "test": "playwright test",
-    "check:html": "java -jar node_modules/vnu-jar/build/dist/vnu.jar --errors-only index.html 404.html"
+    "check:html": "java -jar node_modules/vnu-jar/build/dist/vnu.jar --errors-only index.html 404.html analytics/datenschutz.html"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
