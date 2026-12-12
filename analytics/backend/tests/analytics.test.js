@@ -59,7 +59,11 @@ test('dashboard session is signed, expires, is HttpOnly and is invalidated by a 
  const req=new Request('https://analytics.example/dashboard',{headers:{Cookie:cookie}});
  assert.match(setCookie,/Secure; HttpOnly; SameSite=Lax/);assert(!setCookie.includes(secret));
  assert.equal(await sessionAllowed(req,secret,now),true);assert.equal(await sessionAllowed(req,secret,now+86400001),false);assert.equal(await sessionAllowed(req,'different-test-token-'.repeat(3),now),false);
- const tampered=new Request(req.url,{headers:{Cookie:cookie.slice(0,-1)+(cookie.endsWith('a')?'b':'a')}});assert.equal(await sessionAllowed(tampered,secret,now),false);
+ // Tamper with the FIRST signature character: all six of its bits count. The last character of a
+ // 43-character base64url signature carries two padding bits, so swapping it (e.g. 'Y' -> 'a') can
+ // decode to the same bytes; the earlier version of this check failed in about 1 of 16 runs.
+ const sigStart=cookie.lastIndexOf('.')+1,swapped=cookie[sigStart]==='a'?'b':'a';
+ const tampered=new Request(req.url,{headers:{Cookie:cookie.slice(0,sigStart)+swapped+cookie.slice(sigStart+1)}});assert.equal(await sessionAllowed(tampered,secret,now),false);
 });
 test('dashboard login requires same-origin POST and signed session grants summary access',async()=>{
  const db=database(),secret='test-admin-token-'.repeat(3),env={DB:db,ADMIN_TOKEN:secret};

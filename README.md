@@ -12,6 +12,8 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 | `styles.css` | Gestaltung: Design-Tokens als CSS-Variablen (hell und dunkel), Flexbox, Grid mit `grid-template-areas`, Media Queries (Mobile First) |
 | `noscript.css` | Wird nur ohne JavaScript geladen: Projektdetails offen, Menü als Zeile, Knöpfe ohne Funktion ausgeblendet |
 | `script.js` | Verhalten: Sprachwechsel, Menü, Projektdetails aufklappen, GreenRoute-Live-Vorschau, GitHub-API, Diagramm «Woraus meine Projekte bestehen» (D3.js), Formular, Lesefortschritt, aktiver Menüpunkt, Einblenden beim Scrollen, «Tresor» für Projekt Transparenz (in Arbeit) |
+| `analytics-config.js`, `analytics-client.js` | Eigene Besuchsstatistik ohne Cookies: zählt Seitenaufrufe und Klicks auf markierte Elemente (`data-analytics-event`) und sendet sie an den eigenen Server (siehe [Statistik mit Anmeldung](#statistik-mit-anmeldung)) |
+| `analytics/` | Statistik-Backend als Cloudflare Worker mit Datenbank, Dashboard mit Anmeldung, Datenschutzseite und eigene Tests |
 | `404.html` | Fehlerseite im Seitendesign für Adressen, die es nicht gibt (GitHub Pages zeigt sie automatisch) |
 | `robots.txt`, `sitemap.xml` | Regeln für Crawler und Liste der Seiten für Suchmaschinen |
 | `lang/en.json`, `lang/fr.json` | Übersetzungen ins Englische und Französische (Deutsch steht direkt im HTML) |
@@ -48,6 +50,17 @@ Persönliche Portfolio-Seite, entstanden im Modul Web Engineering (EWEB) an der 
 - **Auch ohne JavaScript benutzbar.** Die Seite ist zuerst HTML und CSS, JavaScript kommt dazu (Progressive Enhancement). Fehlt JavaScript, lädt `<noscript>` die Datei `noscript.css`: Projektdetails stehen offen da, das Handy-Menü wird zur Zeile, und Knöpfe ohne Funktion (Sprachwechsel, «Mehr erfahren», Live-Vorschau) verschwinden. Werdegang und «Tresor» zeigen ihren Inhalt ohnehin auch ohne Skript.
 - **Barrierefreiheit geprüft.** Überschriften in fester Reihenfolge, Landmarken, sichtbarer Fokus, `aria-expanded` an allen Klappknöpfen, Fehlermeldungen im Formular mit `aria-describedby` und `aria-live`. Die Tests prüfen die Seite mit axe nach WCAG 2.2 AA, hell und dunkel. Dabei fiel das Etikett «Jurypreis» auf (Kontrast 4,2:1); es hat jetzt ein dunkleres Petrol.
 - **Ladezeit.** Alle Skripte haben `defer`: Sie laden parallel zum HTML und blockieren die erste Anzeige nicht. D3 und die GreenRoute-App laden erst bei Bedarf, Bilder weiter unten erst beim Scrollen.
+
+## Statistik mit Anmeldung
+
+Die Seite zählt ihre Besuche selbst, ohne Google Analytics und ohne Cookies. Dazu gehören ein kleiner Client auf der Seite und ein eigener Server im Ordner `analytics/`.
+
+- **Client.** `analytics-client.js` meldet vier Arten von Ereignissen: Seitenaufruf, Klick auf einen Link (nur als Kategorie, z. B. `github:GreenRoute`), Klick auf ein Element mit `data-analytics-event` (z. B. «Mehr erfahren») und die aktive Zeit beim Verlassen der Seite. Dazu kommen Gerätetyp, Browser und die Herkunft als Kategorie. Gesendet wird per `fetch()`, beim Verlassen per `navigator.sendBeacon()`. Es gibt keine Besucher-ID, und Adressen mit Parametern werden nie mitgeschickt. Wer «Do Not Track» oder Global Privacy Control eingeschaltet hat, wird nicht gezählt; mit `?analytics=off` schaltet man die Zählung im eigenen Browser ab.
+- **Server.** Ein Cloudflare Worker (`analytics/backend/src/worker.js`) nimmt die Meldungen unter `/collect` entgegen. Er prüft den `Origin`-Header (nur `jonasbader7.github.io`), lässt nur bekannte Werte zu (feste Listen und Muster, alles andere lehnt er ab) und zählt in einer D1-Datenbank (SQLite) pro Stunde zusammen. Alle Abfragen sind vorbereitete Anweisungen mit Platzhaltern, Eingaben landen nie direkt im SQL-Text. Ein täglicher Cron-Job löscht alte Einträge.
+- **Authentifizierung.** Die Auswertung ist nur nach Anmeldung sichtbar. Das Passwort (Admin-Token) liegt als Secret auf dem Server und steht nirgends im Repository. Beim Anmelden vergleicht der Worker es zeitkonstant und setzt ein Sitzungs-Cookie aus Ablaufzeit, Zufallswert und einer Signatur mit HMAC-SHA-256 (`analytics/backend/src/dashboard-auth.js`). Das Cookie ist `Secure`, `HttpOnly` und `SameSite=Lax` und gilt 24 Stunden. Bei jeder Anfrage prüft der Worker Signatur und Ablauf; ein neues Token macht alle Sitzungen ungültig. An- und Abmelden gehen nur per POST von derselben Origin (Schutz vor CSRF). Skripte greifen stattdessen mit `Authorization: Bearer …` zu.
+- **Dashboard.** `analytics/dashboard.html` stellt die Zahlen dar (Aufrufe, Klicks, Herkunft, Geräte, Verlauf). Auf GitHub Pages prüft die Datei nur, ob der Server erreichbar ist, und leitet dann zur geschützten Ansicht auf dem Worker weiter.
+- **Tests.** `analytics/backend/tests/analytics.test.js` läuft mit dem Test-Runner von Node gegen eine echte SQLite-Datenbank: abgelehnte Meldungen und fremde Origins, signierte Sitzung (Ablauf, `HttpOnly`, Token-Wechsel), Anmeldung nur per POST von derselben Origin, und der Client hält sich an «Do Not Track».
+- **Datenschutz.** Die Zähler enthalten keine IP-Adresse. Getrennt davon führt der Server ein Sicherheitsprotokoll mit der IP-Adresse pro Seitenaufruf, das nach 90 Tagen gelöscht wird und nicht mit Klicks verknüpft ist. Alles dazu steht auf der Seite [Datenschutz & Analytics](https://jonasbader7.github.io/Portfoliopage/analytics/datenschutz.html), Einrichtung und Betrieb in `analytics/README.md`.
 
 ## Deployment
 
@@ -100,6 +113,13 @@ npm test
 ```
 
 Mit installiertem Microsoft Edge geht es ohne Browser-Download: `PW_CHANNEL=msedge npm test`.
+
+## KI-Einsatz
+
+Diese Seite ist zum grössten Teil mit Hilfe von KI entstanden, mit Claude Code (Anthropic).
+
+- **Von der KI** stammt der grösste Teil des Codes (HTML, CSS, JavaScript, Tests, Statistik-Backend) und der grösste Teil dieser README. Commits, an denen Claude mitgeschrieben hat, tragen in der Nachricht die Zeile `Co-Authored-By: Claude …`.
+- **Von mir** stammen die gezeigten Projekte, die Angaben zu meinem Werdegang, die Vorgaben, was die Seite zeigen und können soll, und der Entscheid, was übernommen und veröffentlicht wird.
 
 ## Bekannte Grenzen
 
