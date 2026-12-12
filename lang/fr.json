@@ -187,6 +187,10 @@
     "r.resultH": "Résultat",
     "r.result": "Une part de fumeurs plus élevée de 10 points de pourcentage va de pair avec une espérance de vie inférieure d’environ 1,25 an. Dans les régions à revenu supérieur à la moyenne, le lien est environ deux fois plus marqué (−1,7 au lieu de −0,9 an, interaction p = 0,005). Le modèle explique 46 % de la variance (R² = 0,46) ; je l’ai vérifié par un diagnostic des résidus.",
     "r.limit": "Comme il s’agit de données d’observation, l’analyse montre une corrélation, pas un effet causal.",
+    "ss.meta": "Projet d’équipe · Digital Enterprise",
+    "ss.text": "Des créneaux gratuits pour la télécabine au lieu d’une heure de file d’attente. Mon modèle montre que les créneaux n’aident que si les clients arrivent plus tard en échange.",
+    "ss.role": "<strong>Ma part :</strong> le modèle de file d’attente (Python, Excel) et un test pour savoir si un agent IA peut déjà réserver une place sur une page de réservation.",
+
     "freddy.meta": "Entrepreneurship Week 2024",
     "freddy.award": "Prix du jury",
     "freddy.text": "Projet vidéo d’équipe (5 personnes) à l’Entrepreneurship Week de la BFH.",
