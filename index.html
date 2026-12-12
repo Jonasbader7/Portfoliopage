@@ -126,8 +126,8 @@
         <p class="hero-role" data-i18n="hero.role">Digital Business &amp; AI · Datenanalyse · Bern</p>
 
         <p class="hero-intro" data-i18n="hero.intro">
-            Ich studiere Digital Business &amp; AI an der BFH, davor war ich mehrere Jahre in der Bank und
-            habe Physik studiert. Hier zeige ich ein paar Projekte aus dem Studium.
+            Nach der Banklehre und drei Semestern Physik studiere ich heute Digital Business &amp; AI an der BFH.
+            Mit Daten untersuche ich, wie Einkommen und Lebenserwartung zusammenhängen und wo ein Feuerwehrauto durchkommt.
         </p>
 
         <div class="hero-actions">
@@ -242,18 +242,29 @@
                     <!-- Hauptprojekt: über beide Spalten -->
                     <li class="project-card project-card-featured">
                         <article>
-                            <figure class="project-image">
-                                <img src="img/bors-app.webp" data-i18n-alt="bors.alt"
-                                    alt="GreenRoute-Web-App: Karte von Bern, Strassen grün, gelb oder rot eingefärbt je nach Befahrbarkeit"
-                                    width="800" height="500" loading="lazy" decoding="async">
-                            </figure>
+                            <div class="project-preview">
+                                <figure class="project-image">
+                                    <img src="img/bors-app.webp" data-i18n-alt="bors.alt"
+                                        alt="GreenRoute-Web-App: Karte von Bern, Strassen grün, gelb oder rot eingefärbt je nach Befahrbarkeit"
+                                        width="800" height="500" loading="lazy" decoding="async">
+                                </figure>
+                                <dl class="project-metrics">
+                                    <div>
+                                        <dt data-i18n="bors.towns">Gemeinden</dt>
+                                        <dd>11</dd>
+                                    </div>
+                                    <div>
+                                        <dt data-i18n="bors.vehicles">Fahrzeugtypen</dt>
+                                        <dd>4</dd>
+                                    </div>
+                                </dl>
+                            </div>
 
                             <p class="project-meta" data-i18n="bors.meta">Teamprojekt BFH, 6 Personen</p>
                             <h3>GreenRoute</h3>
                             <p data-i18n="bors.text">
-                                Einsatzrouting für Blaulichtfahrzeuge: Welche Strasse ist für welches Fahrzeug physisch
-                                passierbar? GreenRoute prüft für Notarzt, Rettungswagen und zwei Feuerwehrfahrzeuge, ob Breite,
-                                Höhe und Gewicht reichen, und berechnet darauf die Route, in Bern und zehn Nachbargemeinden.
+                                Passt das Feuerwehrauto durch die Unterführung? GreenRoute berechnet für
+                                Rettungsdienst und Feuerwehr in der Region Bern eine Route, die Breite, Höhe und Gewicht des Fahrzeugs berücksichtigt.
                             </p>
                             <p class="project-role" data-i18n="bors.role"><strong>Mein Teil:</strong> die Daten, der Router
                                 und die Web-App.</p>
@@ -730,8 +741,7 @@
                         </div>
                     </div>
                     <p class="chart-fallback"></p>
-                    <p class="chart-caption" data-i18n="chart.caption">Programmiersprachen pro öffentlichem Repository,
-                        Anteil am Code in Bytes. Die Daten kommen beim Laden live von der GitHub-API.</p>
+                    <p class="chart-caption" data-i18n="chart.caption">Anteil jeder Programmiersprache am Code des jeweiligen Projekts, gemessen in Bytes.</p>
                     <details class="chart-table">
                         <summary data-i18n="chart.table">Daten als Tabelle anzeigen</summary>
                         <div class="table-scroll">
@@ -820,6 +830,7 @@
             <!-- Wird per fetch() von der GitHub-API gefüllt und eine Stunde zwischengespeichert (js/github.js, js/repo-liste.js) -->
             <section>
                 <h2 data-i18n="side.github">Zuletzt auf GitHub</h2>
+                <p id="repo-stand" class="muted" hidden></p>
                 <ul class="plain-list" id="repo-liste">
                     <li class="muted">…</li>
                 </ul>

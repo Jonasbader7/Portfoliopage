@@ -26,6 +26,11 @@ const texteDe = {
     "vault.heartbeat": "Zuletzt daran gearbeitet: {zeit}",
     "zoom.open": "Bild vergrössern",
     "zoom.close": "Schliessen",
+    "github.datei": "Gespeicherte Auswahl vom {datum}",
+    "github.cache": "Letzter Abruf vom {datum}",
+    "chart.partial": "Für einzelne Projekte fehlen Sprachdaten.",
+    "chart.files": "Berechnet aus den Dateigrössen der ausgewählten Projekte.",
+    "chart.empty": "Keine Sprachdaten verfügbar.",
     "chart.loading": "Daten werden von GitHub geladen …",
     "chart.meta": "{repos} Projekte · {sprachen} Sprachen · {groesse} Code · aktualisiert {zeit}",
     "chart.other": "Andere",
@@ -71,6 +76,15 @@ function formatiereZahlen() {
             maximumFractionDigits: stellen
         });
     });
+}
+
+// Bei einem API-Ausfall den Stand in Liste und Diagramm gleich kennzeichnen.
+export function datenstand(daten) {
+    if (!daten.quelle) return "";
+    const datum = new Date(daten.zeit).toLocaleDateString(sprachformat[aktuelleSprache], {
+        day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Zurich"
+    });
+    return t("github." + daten.quelle).replace("{datum}", datum);
 }
 
 // Einen Text in der aktuellen Sprache holen; fehlt er, gilt der deutsche
