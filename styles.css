@@ -1198,11 +1198,13 @@ main > section > h2::before {
 }
 
 .tl-row {
+    --tl-zeile-abstand: 0.4rem; /* zwischen Text und Balken (Handy) */
+    --tl-zeile-rand: 0.7rem;    /* oben und unten in der Zeile */
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
-    gap: 0.4rem var(--tl-gap);
-    padding: 0.7rem 0;
+    gap: var(--tl-zeile-abstand) var(--tl-gap);
+    padding: var(--tl-zeile-rand) 0;
     border-top: 1px solid var(--color-line);
     transition: background-color 0.2s;
 }
@@ -1262,9 +1264,24 @@ main > section > h2::before {
     transform: translateY(-50%) scaleX(1);
 }
 
-/* Senkrechte Linie «heute» durch alle Zeilen */
+/* Senkrechte Linie «heute».
+   Handy: Der Text steht über dem Balken. Eine durchgehende Linie liefe quer durch die Schrift,
+   deshalb zeichnet jede Spur ihr eigenes Stück, vom Text bis zum Rand der Zeile. */
+.tl-track::after {
+    content: "";
+    position: absolute;
+    top: calc(-1 * var(--tl-zeile-abstand));
+    bottom: calc(-1 * var(--tl-zeile-rand));
+    left: calc((var(--heute) - var(--tl-start)) / var(--tl-span) * 100%);
+    border-left: 1px dashed var(--color-accent);
+    pointer-events: none;
+}
+
+/* Ab Tablet steht der Text links in einer eigenen Spalte: dann eine Linie durch alle Zeilen
+   (eingeschaltet in der Media Query unten) */
 .tl-list::after {
     content: "";
+    display: none;
     position: absolute;
     top: 0;
     bottom: 0;
@@ -3034,6 +3051,15 @@ html:has(.lightbox[open]) {
 
     .tl-row {
         grid-template-columns: var(--tl-offset) minmax(0, 1fr);
+    }
+
+    /* Linie «heute» jetzt am Stück durch alle Zeilen statt einzeln pro Spur */
+    .tl-list::after {
+        display: block;
+    }
+
+    .tl-track::after {
+        display: none;
     }
 
     .tl-ticks span:nth-child(even) {
