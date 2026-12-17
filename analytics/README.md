@@ -92,7 +92,7 @@ Auswerten: `pwsh analytics/backend/dashboard-windows.ps1` (Zähler der letzten 3
 
 ## Umstellung 17.12.2026: kein IP-Protokoll mehr
 
-Vom 7.11. bis 17.12.2026 speicherte der Worker bei jedem Seitenaufruf die volle IP-Adresse für 90 Tage (Tabelle `security_access`). Das Protokoll ist entfernt: Es erfasste nur Anfragen an den Worker und taugte deshalb nicht als Zugriffsprotokoll, bewahrte aber jede IP-Adresse 90 Tage auf. Entfernt sind auch `/admin/security`, `/admin/ip` und die Option `-Security` im Skript.
+Vom 7.11. bis 17.12.2026 speicherte der Worker bei jedem Seitenaufruf die volle IP-Adresse für 90 Tage (Tabelle `security_access`). Das Protokoll ist entfernt: Es erfasste nur Anfragen an den Worker und taugte deshalb nicht als Zugriffsprotokoll, bewahrte aber jede IP-Adresse 90 Tage auf. Entfernt sind auch `/admin/security`, `/admin/ip` und die Option `-Security` im Skript. Entschieden hat das Jonas am 17.12.2026; damit gilt der Entscheid vom 7.11.2026 nicht mehr.
 
 Einmal ausführen, in `analytics/backend` (Windows, mit dem bestehenden Cloudflare-Login):
 
