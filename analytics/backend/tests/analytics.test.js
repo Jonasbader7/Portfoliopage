@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {summary,reportPlan} from '../src/reporting.js';
 import worker from '../src/worker.js';
+import {purge} from '../src/retention.js';
 function database(){
  const sql=new DatabaseSync(':memory:');sql.exec(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
  return {sql,prepare(query){return {bind(...params){return {async run(){return sql.prepare(query).run(...params)},async all(){return {results:sql.prepare(query).all(...params)}}}}}},async batch(statements){return Promise.all(statements.map(s=>s.all()))}};
@@ -27,7 +28,34 @@ test('collector rejects malformed data, forbidden origins and protects admin dat
 });
 test('collector accepts coarse features and maps the new name to historical storage',async()=>{
  const db=database();const body={site:'greenroute',event:'feature_click',detail:'view:scroll_50',source:'github',device:'desktop',browser:'Firefox'};
- const res=await worker.fetch(new Request('https://worker.example/collect',{method:'POST',headers:{Origin:'https://jonasbader7.github.io'},body:JSON.stringify(body)}),{DB:db});assert.equal(res.status,204);assert.equal(db.sql.prepare('SELECT site FROM analytics_hourly').get().site,'bors');assert.equal(db.sql.prepare('SELECT count(*) n FROM security_access').get().n,0);db.sql.close();
+ const res=await worker.fetch(new Request('https://worker.example/collect',{method:'POST',headers:{Origin:'https://jonasbader7.github.io'},body:JSON.stringify(body)}),{DB:db});assert.equal(res.status,204);assert.equal(db.sql.prepare('SELECT site FROM analytics_hourly').get().site,'bors');db.sql.close();
+});
+test('a pageview stores no IP address and the former IP log is gone',async()=>{
+ const db=database(),ip='203.0.113.77';
+ const body={site:'portfolio',event:'pageview',detail:'',source:'',device:'mobile',browser:'Safari'};
+ const res=await worker.fetch(new Request('https://worker.example/collect',{method:'POST',headers:{Origin:'https://jonasbader7.github.io','CF-Connecting-IP':ip},body:JSON.stringify(body)}),{DB:db});
+ assert.equal(res.status,204);
+ const tables=db.sql.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(r=>r.name);
+ assert(!tables.includes('security_access'));
+ for(const t of tables)assert(!JSON.stringify(db.sql.prepare(`SELECT * FROM ${t}`).all()).includes(ip),t);
+ const secret='test-admin-token-'.repeat(3),auth={Authorization:'Bearer '+secret};
+ for(const path of ['/admin/security','/admin/ip'])assert.equal((await worker.fetch(new Request('https://worker.example'+path,{headers:auth}),{DB:db,ADMIN_TOKEN:secret})).status,404);
+ db.sql.close();
+});
+test('collector refuses an announced oversized body without reading it',async()=>{
+ const db=database();
+ const res=await worker.fetch(new Request('https://worker.example/collect',{method:'POST',headers:{Origin:'https://jonasbader7.github.io','Content-Length':'5000'},body:'{}'}),{DB:db});
+ assert.equal(res.status,413); // with a short body, only the header can explain 413
+ db.sql.close();
+});
+test('daily cleanup deletes counters after 180 days and empties a leftover IP log',async()=>{
+ const db=database(),now=Date.parse('2026-12-17T03:00:00Z');
+ add(db,{hour:'2026-06-01T10:00:00Z'});add(db,{hour:'2026-12-16T10:00:00Z'});
+ await purge(db,now); // works without the old table (new installation)
+ assert.deepEqual(db.sql.prepare('SELECT hour FROM analytics_hourly').all().map(r=>r.hour),['2026-12-16T10:00:00Z']);
+ db.sql.exec("CREATE TABLE security_access(id INTEGER PRIMARY KEY,ts TEXT,ip TEXT);INSERT INTO security_access(ts,ip) VALUES('2026-12-16T10:00:00Z','203.0.113.77')");
+ await purge(db,now);
+ assert.equal(db.sql.prepare('SELECT count(*) n FROM security_access').get().n,0);db.sql.close();
 });
 function client({site='portfolio',local=false,gpc=false,dnt=false,path='/Portfoliopage/',now=0,search='?secret=private',storage,replaced=[]}={}){
  const sent=[],handlers={};const context={history:{state:null,replaceState:(_s,_t,u)=>replaced.push(u)},URL,URLSearchParams,Set,JSON,Blob,performance:{now:()=>now},innerHeight:800,scrollY:0,location:{protocol:local?'http:':'https:',hostname:local?'localhost':'jonasbader7.github.io',href:'https://jonasbader7.github.io'+path+search,pathname:path,search},window:{localStorage:storage,JB_ANALYTICS_CONFIG:{endpoint:'https://worker.example/collect'},addEventListener:(k,fn)=>handlers[k]=fn},document:{currentScript:{dataset:{analyticsSite:site}},referrer:'https://github.com/Jonasbader7?private=ignored',visibilityState:'visible',readyState:'complete',documentElement:{scrollHeight:2000},addEventListener:(k,fn)=>handlers[k]=fn},navigator:{userAgent:'Firefox/100',globalPrivacyControl:gpc,doNotTrack:dnt?'1':'0'},fetch:(_url,v)=>{sent.push(JSON.parse(v.body));return Promise.resolve()}};

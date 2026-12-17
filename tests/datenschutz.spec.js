@@ -15,8 +15,8 @@ test("Datenschutzseite lädt im Design der Startseite, ohne Inline-CSS und ohne 
     const antwort = await page.goto(SEITE);
     const quelltext = await antwort.text();
 
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Datenschutz: Nutzungsstatistik und Sicherheitsprotokolle");
-    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(7);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Datenschutzerklärung");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveCount(8);
 
     // Schrift und Hintergrund kommen aus styles.css, nicht aus einem eigenen Block in der Seite
     const aussehen = await page.evaluate(function () {

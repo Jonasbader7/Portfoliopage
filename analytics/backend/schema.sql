@@ -15,16 +15,6 @@ CREATE TABLE IF NOT EXISTS analytics_hourly (
   PRIMARY KEY (hour,site,event,detail,source,device,browser,country,region,city)
 );
 CREATE INDEX IF NOT EXISTS idx_analytics_hour ON analytics_hourly(hour);
--- Technically separate, access-controlled security records.
--- One record per page load (not per click); never store activity details here.
-CREATE TABLE IF NOT EXISTS security_access (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
-  ts TEXT NOT NULL,
-  site TEXT NOT NULL,
-  ip TEXT NOT NULL,
-  country TEXT NOT NULL,
-  region TEXT NOT NULL,
-  city TEXT NOT NULL,
-  reason TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_security_ts ON security_access(ts);
+-- The former security log with full IP addresses was removed on 17.12.2026.
+-- Running this file again deletes its table; the worker no longer writes to it.
+DROP TABLE IF EXISTS security_access;

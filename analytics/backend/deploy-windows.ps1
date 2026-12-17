@@ -8,7 +8,7 @@
   Temp-Ordner, deployt damit und loescht sie wieder. Im Repo aendert sich nichts.
 
 .EXAMPLE
-  cd "C:\Users\Bader\OneDrive\Desktop\Portfoliopage\analytics\backend"
+  cd analytics\backend
   npm install
   powershell -ExecutionPolicy Bypass -File .\deploy-windows.ps1
 #>

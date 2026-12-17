@@ -1,6 +1,6 @@
 #requires -Version 7.0
 # Jonas Analytics CLI dashboard, token never displayed.
-param([ValidateRange(1,180)][int]$Days=30,[ValidateRange(1,100)][int]$Top=20,[switch]$Security,[ValidateRange(1,1000)][int]$SecurityLimit=1000,[string[]]$ExcludeIP=@(),[switch]$IncludeOwnIP,[ValidateSet("all","portfolio","greenroute","transparenz")][string]$Site="all",[switch]$OpenDashboard,[string]$ExportJsonPath="")
+param([ValidateRange(1,180)][int]$Days=30,[ValidateRange(1,100)][int]$Top=20,[ValidateSet("all","portfolio","greenroute","transparenz")][string]$Site="all",[switch]$OpenDashboard,[string]$ExportJsonPath="")
 $ErrorActionPreference='Stop'
 $dir=Join-Path $HOME '.jonas-analytics'
 $worker=(Get-Content -Raw (Join-Path $dir 'worker-url.txt')).Trim().TrimEnd('/')
@@ -16,7 +16,7 @@ try{
   Write-Host "JONAS ANALYTICS - $Days Tage" -ForegroundColor Cyan
   Write-Host 'Es handelt sich um Events, nicht eindeutige Menschen oder Sitzungen.'
   if($OpenDashboard -or $ExportJsonPath){
-    # Aggregates only. No token, headers or security entries are exported.
+    # Aggregates only. No token or headers are exported.
     $reportJson=$data | ConvertTo-Json -Depth 20
     if($ExportJsonPath){
       [System.IO.File]::WriteAllText($ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($ExportJsonPath),$reportJson)
@@ -108,29 +108,6 @@ try{
     [pscustomobject]$row
   }
   $dayRows | Format-Table -AutoSize | Out-Host
-  if($Security){
-    Write-Warning 'VERTRAULICH: Vollstaendige IP-Adressen. Ausgabe nicht weitergeben.'
-    $excluded=@($ExcludeIP)
-    if(-not $IncludeOwnIP){
-      $self=Invoke-RestMethod -Uri "$worker/admin/ip" -Headers $headers
-      if(-not $self.ip){throw 'Eigene IP konnte nicht ermittelt werden.'}
-      $excluded += $self.ip
-    }
-    $query="limit=$SecurityLimit&days=$Days"
-    foreach($address in $excluded){$query += "&excludeIP=$([Uri]::EscapeDataString($address))"}
-    $logs=Invoke-RestMethod -Uri "$worker/admin/security?$query" -Headers $headers
-    Write-Host "IP-Logs: letzte $Days Tage, maximal $SecurityLimit Eintraege; Aufbewahrung: $($logs.retentionDays) Tage."
-    $logs.entries | Where-Object { $Site -eq 'all' -or (($_.site -replace '^bors$','greenroute') -eq $Site) } | ForEach-Object {
-      $time=ConvertTo-Utc $_.ts
-      [pscustomobject]@{
-        Zeit=$time.ToLocalTime().ToString('yyyy-MM-dd HH:mm:ss')
-        Website=$_.site -replace '^bors$','greenroute'   # historical storage key
-        IP=$_.ip; Land=$_.country; Region=$_.region; Stadt=$_.city
-      }
-    } | Format-Table -AutoSize | Out-Host
-    $ownNote=if($IncludeOwnIP){'inklusive eigener IP'}else{'eigene aktuelle IP ausgeblendet'}
-    Write-Host "($ownNote; die Statistik oben enthaelt eigene Besuche weiterhin, da sie anonym gezaehlt wird.)"
-  }
   Write-Host 'Fertig.' -ForegroundColor Green
 }finally{Remove-Variable token,headers -ErrorAction SilentlyContinue}
 

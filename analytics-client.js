@@ -3,7 +3,7 @@
    ?analytics=off (undo with ?analytics=on). The marker applies to every page on
    jonasbader7.github.io whose client checks OPT_OUT_KEY.
    This file does nothing until analytics-config.js contains a deployed HTTPS /collect URL.
-   Regional data is resolved at the server. Full IPs (if enabled) stay in separate security logs. */
+   Regional data is resolved at the server; the server stores no IP addresses. */
 (function () {
   "use strict";
   if (location.protocol !== "https:" || location.hostname !== "jonasbader7.github.io") return;

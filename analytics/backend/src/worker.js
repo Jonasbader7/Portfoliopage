@@ -1,12 +1,14 @@
 import {adminAllowed} from "./dashboard-auth.js";
 import {dashboardRoute} from "./dashboard-routes.js";
 import {summary} from "./reporting.js";
-/** Cloudflare Worker + D1: anonymous hourly counters + separated security logs.
- * No cookies, stable IDs, fingerprinting, URL parameters, submitted text or route coordinates.
- * Full IP addresses appear ONLY in protected security logs (90-day retention) (pageview requests).
- * IMPORTANT: Do not deploy without displaying the privacy statement and verifying local legal requirements.
+import {purge} from "./retention.js";
+/** Cloudflare Worker + D1: anonymous hourly counters.
+ * No cookies, stable IDs, fingerprinting, URL parameters, submitted text, route coordinates or IP addresses.
+ * The IP address is only used by Cloudflare to derive country/region/city (request.cf); it is never stored.
+ * The former security log (full IPs, 90 days) was removed on 17.12.2026; the cron job empties its table.
+ * IMPORTANT: Keep analytics/datenschutz.html in step with what this file stores.
  *
- * Bindings: DB (D1); secrets: ADMIN_TOKEN (random >=32 chars), ALLOWED_ORIGIN optional.
+ * Bindings: DB (D1); secrets: ADMIN_TOKEN (random >=32 chars).
  * Set ADMIN_TOKEN with wrangler secret put ADMIN_TOKEN; never commit it.
  */
 const ORIGIN = "https://jonasbader7.github.io";
@@ -20,7 +22,6 @@ function cors(request) {
 }
 function one(v,values) {return typeof v==="string" && values.includes(v)?v:"";}
 function short(v,n) {return typeof v==="string"?v.slice(0,n):"";}
-function ipAddress(request) {return short(request.headers.get("CF-Connecting-IP")||"",48);}
 function geo(request) {
   let cf = request.cf||{};
   return {
@@ -35,6 +36,8 @@ async function collect(request,env) {
   if(!c)return result({error:"Origin forbidden"},403);
   if(request.method==="OPTIONS")return new Response(null,{status:204,headers:c});
   if(request.method!=="POST")return result({error:"Method not allowed"},405,c);
+  // Refuse large bodies before reading them, when the size is announced.
+  if(Number(request.headers.get("Content-Length")||0)>1500)return result({error:"Too long"},413,c);
   let raw;
   try {raw=await request.text();if(raw.length>1500)return result({error:"Too long"},413,c);}
   catch(_) {return result({error:"Unreadable request"},400,c);}
@@ -59,32 +62,17 @@ async function collect(request,env) {
   try {
     await env.DB.prepare("INSERT INTO analytics_hourly(hour,site,event,detail,source,device,browser,country,region,city,hits,duration_seconds) VALUES(?,?,?,?,?,?,?,?,?,?,1,?) ON CONFLICT(hour,site,event,detail,source,device,browser,country,region,city) DO UPDATE SET hits=hits+1,duration_seconds=duration_seconds+excluded.duration_seconds")
       .bind(hour,site,event,detail,source,device,browser,loc.country,loc.region,loc.city,duration).run();
-    // Security log: only the first page-load request, never click actions.
-    if (event==="pageview") {
-      await env.DB.prepare("INSERT INTO security_access(ts,site,ip,country,region,city,reason) VALUES(?,?,?,?,?,?,?)")
-        .bind(now,site,ipAddress(request),loc.country,loc.region,loc.city,"page-request").run();
-    }
   } catch(_) {return result({error:"Service unavailable"},503,c);}
   return new Response(null,{status:204,headers:c});
 }
 async function admin(request,env,url) {
   if(!await adminAllowed(request,env))return result({error:"Not authorized"},401);
   if(request.method!=="GET")return result({error:"Method not allowed"},405);
-  if(url.pathname==="/admin/ip") return result({ip:ipAddress(request)});
   let days=Math.min(180,Math.max(1,parseInt(url.searchParams.get("days")||"30",10)||30));
-  let since=new Date(Date.now()-days*86400000).toISOString().slice(0,13)+":00:00Z";
   if(url.pathname==="/admin/summary") {
     const selected=url.searchParams.get("site")||"all";
     if(!["all","portfolio","greenroute","transparenz"].includes(selected))return result({error:"Invalid site"},400);
     return result(await summary(env.DB,days,selected));
-  }
-  if(url.pathname==="/admin/security") {
-    let limit=Math.min(1000,Math.max(1,parseInt(url.searchParams.get("limit")||"1000",10)||1000));
-    let excluded=[...new Set(url.searchParams.getAll("excludeIP"))];
-    if(excluded.length>20 || excluded.some(ip=>ip.length>48 || !/^[0-9a-fA-F:.]+$/.test(ip)))return result({error:"Invalid excluded IP"},400);
-    let filter=excluded.length ? ` AND ip NOT IN (${excluded.map(()=>"?").join(",")})` : "";
-    let rows=await env.DB.prepare(`SELECT ts,site,ip,country,region,city,reason FROM security_access WHERE ts>=?${filter} ORDER BY ts DESC,id DESC LIMIT ?`).bind(since,...excluded,limit).all();
-    return result({entries:rows.results,retentionDays:90,warning:"Confidential IP logs. Only for security diagnostics; no visitor profiling."});
   }
   return result({error:"Not found"},404);
 }
@@ -98,12 +86,7 @@ export default {
     return result({error:"Not found"},404);
   },
   async scheduled(_controller,env,ctx) {
-    let cutoffSecurity=new Date(Date.now()-90*86400000).toISOString();
-    let cutoffAnalytics=new Date(Date.now()-180*86400000).toISOString();
-    ctx.waitUntil(env.DB.batch([
-      env.DB.prepare("DELETE FROM security_access WHERE ts < ?").bind(cutoffSecurity),
-      env.DB.prepare("DELETE FROM analytics_hourly WHERE hour < ?").bind(cutoffAnalytics)
-    ]));
+    ctx.waitUntil(purge(env.DB));
   }
 };
 
