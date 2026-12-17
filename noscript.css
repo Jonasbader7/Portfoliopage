@@ -9,13 +9,14 @@
     display: block !important;
 }
 
-/* Bedienelemente, die JavaScript brauchen, und Bereiche, die nur JavaScript füllt */
+/* Bedienelemente, die JavaScript brauchen, und Bereiche, die nur JavaScript füllt (auch die Ortszeit im Footer) */
 .details-toggle,
 .live-preview,
 .lang-switch,
 .nav-toggle,
 #repo-liste,
-.code-chart {
+.code-chart,
+.footer-ort {
     display: none;
 }
 

@@ -1,5 +1,5 @@
 /* Kontaktformular: Eingaben prüfen und über den Dienst Web3Forms senden. */
-import { t } from "./sprache.js";
+import { t, beiSprachwechsel } from "./sprache.js";
 
 // Web3Forms leitet das Formular per E-Mail weiter. Der Zugangsschlüssel steht als verstecktes Feld
 // im HTML, damit das Formular auch ohne JavaScript funktioniert. Er darf öffentlich sein:
@@ -37,13 +37,31 @@ function pruefeFeld(feld) {
     return meldung === "";
 }
 
-function zeigeStatus(text, istFehler) {
-    statusText.textContent = text;
+// Welcher Status gerade steht (Schlüssel), damit er beim Sprachwechsel mitübersetzt wird
+let statusSchluessel = "";
+
+function zeigeStatus(schluessel, istFehler) {
+    statusSchluessel = schluessel;
+    statusText.textContent = t(schluessel);
     statusText.classList.toggle("is-error", istFehler);
     statusText.hidden = false;
 }
 
 export function starteFormular() {
+    // Ohne JavaScript prüft der Browser selbst (required, type=email). Mit JavaScript übernimmt dieses
+    // Modul, damit die Meldungen einheitlich aussehen und übersetzt sind.
+    formular.noValidate = true;
+
+    // Sprachwechsel: angezeigte Fehlermeldungen und den Status in der neuen Sprache neu schreiben
+    beiSprachwechsel(function () {
+        felder.forEach(function (feld) {
+            if (feld.classList.contains("is-invalid")) pruefeFeld(feld);
+        });
+        if (!statusText.hidden && statusSchluessel) {
+            statusText.textContent = t(statusSchluessel);
+        }
+    });
+
     felder.forEach(function (feld) {
         // Prüfen, sobald man das Feld verlässt
         feld.addEventListener("blur", function () {
@@ -75,11 +93,13 @@ export function starteFormular() {
 
         // 2. An Web3Forms senden
         sendenKnopf.disabled = true;
-        zeigeStatus(t("form.sending"), false);
+        zeigeStatus("form.sending", false);
 
         try {
             const antwort = await fetch("https://api.web3forms.com/submit", {
                 method: "POST",
+                // Hängt der Dienst, nach 15 Sekunden abbrechen statt ewig «Wird gesendet …» zu zeigen
+                signal: "timeout" in AbortSignal ? AbortSignal.timeout(15000) : undefined,
                 headers: { "Content-Type": "application/json", "Accept": "application/json" },
                 body: JSON.stringify({
                     access_key: WEB3FORMS_KEY,
@@ -97,10 +117,10 @@ export function starteFormular() {
                 throw new Error(resultat.message);
             }
 
-            zeigeStatus(t("form.success"), false);
+            zeigeStatus("form.success", false);
             formular.reset();
         } catch (fehler) {
-            zeigeStatus(t("form.fail"), true);
+            zeigeStatus("form.fail", true);
         } finally {
             sendenKnopf.disabled = false; // Knopf in jedem Fall wieder freigeben
         }

@@ -7,7 +7,7 @@ import { t, beiSprachwechsel } from "./sprache.js";
 const lightbox = document.createElement("dialog");
 lightbox.className = "lightbox";
 lightbox.innerHTML =
-    '<figure><img alt=""><figcaption></figcaption></figure>' +
+    '<figure><img alt=""><figcaption id="lightbox-text"></figcaption></figure>' +
     '<button type="button" class="lightbox-close"><span aria-hidden="true">×</span></button>';
 const lightboxBild = lightbox.querySelector("img");
 const lightboxText = lightbox.querySelector("figcaption");
@@ -44,6 +44,14 @@ export function starteBildZoom() {
                 lightboxBild.alt = bild.alt;
                 lightboxText.textContent = legende ? legende.textContent.replace(/\s+/g, " ").trim() : "";
                 lightboxText.hidden = !legende;
+                // Name des Dialogs für Screenreader: die Bildlegende, sonst der Alternativtext des Bilds
+                if (legende) {
+                    lightbox.removeAttribute("aria-label");
+                    lightbox.setAttribute("aria-labelledby", "lightbox-text");
+                } else {
+                    lightbox.removeAttribute("aria-labelledby");
+                    lightbox.setAttribute("aria-label", bild.alt);
+                }
                 lightbox.showModal();
             });
         });

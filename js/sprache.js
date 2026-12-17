@@ -38,6 +38,9 @@ const texteDe = {
     "chart.libError": "Das Diagramm konnte nicht geladen werden. Die Zahlen stehen in der Tabelle."
 };
 
+// Die Sprachen der Seite. Alles andere (z. B. ein alter Wert im Speicher) gilt als Deutsch.
+const SPRACHEN = ["de", "en", "fr"];
+
 // Für die Datumsanzeige: welches Sprachformat gehört zu welcher Sprache
 export const sprachformat = { de: "de-CH", en: "en-GB", fr: "fr-CH" };
 
@@ -53,6 +56,10 @@ const geladeneSprachen = {}; // einmal geladene JSON-Dateien merken, damit sie n
 // Funktionen anderer Module, die nach einem Sprachwechsel ihre eigenen Texte neu schreiben
 const zuhoerer = [];
 
+// Zählt die Sprachwechsel. Wer schnell zweimal klickt, startet zwei Ladevorgänge; es gilt der letzte Klick,
+// auch wenn die Datei des ersten später ankommt.
+let letzterWechsel = 0;
+
 export function beiSprachwechsel(funktion) {
     zuhoerer.push(funktion);
 }
@@ -61,8 +68,11 @@ export function beiSprachwechsel(funktion) {
 const originaleDe = {
     text: new Map(),
     alt: new Map(),
-    aria: new Map()
+    aria: new Map(),
+    titel: "",
+    beschreibung: ""
 };
+const beschreibung = document.querySelector('meta[name="description"]');
 
 // Zahlen mit data-zahl im Format der Sprache schreiben (DE 20'867 und 6,4; EN 20,867 und 6.4).
 // Mit Dezimalpunkt im Attribut: eine Nachkommastelle, sonst ganze Zahl.
@@ -92,24 +102,43 @@ export function t(schluessel) {
     return aktuelleTexte[schluessel] || texteDe[schluessel] || schluessel;
 }
 
-export async function setzeSprache(sprache) {
+async function ladeTexte(sprache) {
+    if (!geladeneSprachen[sprache]) {
+        const antwort = await fetch("lang/" + sprache + ".json");
+        if (!antwort.ok) {
+            throw new Error("HTTP " + antwort.status);
+        }
+        geladeneSprachen[sprache] = await antwort.json();
+    }
+    return geladeneSprachen[sprache];
+}
+
+export async function setzeSprache(gewuenscht) {
+    const gewaehlt = SPRACHEN.includes(gewuenscht) ? gewuenscht : "de";
+    let sprache = gewaehlt;
+    const wechsel = ++letzterWechsel;
+
+    if (sprache !== "de") {
+        try {
+            await ladeTexte(sprache);
+        } catch (fehler) {
+            // Übersetzung nicht ladbar: Die Seite bleibt in der bisherigen Sprache. Die Texte werden trotzdem
+            // gesetzt, sonst fehlten beim ersten Laden die Texte, die nur JavaScript schreibt.
+            sprache = aktuelleSprache;
+        }
+    }
+    if (wechsel !== letzterWechsel) {
+        return; // inzwischen wurde eine andere Sprache gewählt
+    }
+
     if (sprache === "de") {
         aktuelleTexte = texteDe;
         originaleDe.text.forEach(function (html, el) { el.innerHTML = html; });
         originaleDe.alt.forEach(function (alt, el) { el.alt = alt; });
         originaleDe.aria.forEach(function (aria, el) { el.setAttribute("aria-label", aria); });
+        document.title = originaleDe.titel;
+        beschreibung.content = originaleDe.beschreibung;
     } else {
-        try {
-            if (!geladeneSprachen[sprache]) {
-                const antwort = await fetch("lang/" + sprache + ".json");
-                if (!antwort.ok) {
-                    throw new Error("HTTP " + antwort.status);
-                }
-                geladeneSprachen[sprache] = await antwort.json();
-            }
-        } catch (fehler) {
-            return; // Übersetzung nicht ladbar: Seite bleibt in der bisherigen Sprache
-        }
         aktuelleTexte = geladeneSprachen[sprache];
 
         // innerHTML ist hier unbedenklich: die Texte stammen aus unseren eigenen Dateien, nicht von aussen
@@ -125,6 +154,9 @@ export async function setzeSprache(sprache) {
             const text = aktuelleTexte[el.dataset.i18nAria];
             if (text) el.setAttribute("aria-label", text);
         });
+        // Titel im Tab und Beschreibung passend zur Sprache (lang am <html> wechselt unten mit)
+        document.title = aktuelleTexte["meta.title"] || originaleDe.titel;
+        beschreibung.content = aktuelleTexte["meta.description"] || originaleDe.beschreibung;
     }
 
     aktuelleSprache = sprache;
@@ -135,11 +167,13 @@ export async function setzeSprache(sprache) {
         knopf.setAttribute("aria-pressed", knopf.dataset.lang === sprache);
     });
 
-    // Wahl merken. try/catch, weil manche Browser localStorage blockieren.
-    try {
-        localStorage.setItem("sprache", sprache);
-    } catch (fehler) {
-        // nicht gespeichert, Seite funktioniert trotzdem
+    // Wahl merken, aber nur, wenn sie geklappt hat. try/catch, weil manche Browser localStorage blockieren.
+    if (sprache === gewaehlt) {
+        try {
+            localStorage.setItem("sprache", sprache);
+        } catch (fehler) {
+            // nicht gespeichert, Seite funktioniert trotzdem
+        }
     }
 
     // Zahlen neu formatieren, dann allen angemeldeten Modulen Bescheid geben:
@@ -152,7 +186,7 @@ export async function setzeSprache(sprache) {
 export function startSprache() {
     try {
         const gespeichert = localStorage.getItem("sprache");
-        if (gespeichert) return gespeichert;
+        if (SPRACHEN.includes(gespeichert)) return gespeichert;
     } catch (fehler) {
         // ignorieren
     }
@@ -172,6 +206,8 @@ export function starteSprache() {
     document.querySelectorAll("[data-i18n-aria]").forEach(function (el) {
         originaleDe.aria.set(el, el.getAttribute("aria-label"));
     });
+    originaleDe.titel = document.title;
+    originaleDe.beschreibung = beschreibung.content;
 
     document.querySelectorAll(".lang-switch button").forEach(function (knopf) {
         knopf.addEventListener("click", function () {

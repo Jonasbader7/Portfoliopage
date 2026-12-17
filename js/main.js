@@ -1,7 +1,7 @@
 /* =========================================================
    Portfolio Jonas Bader – JavaScript, Einstieg
-   Jeder Teil der Seite hat ein eigenes Modul im Ordner js/. Ein Modul tut beim Laden noch
-   nichts: Es stellt eine Start-Funktion bereit, und diese Datei ruft sie in fester Reihenfolge auf.
+   Jeder Teil der Seite hat ein eigenes Modul im Ordner js/. Ein Modul sucht beim Laden nur
+   seine Elemente: Es stellt eine Start-Funktion bereit, und diese Datei ruft sie in fester Reihenfolge auf.
 
    Zwei Module liefern Daten und kennen die anderen nicht:
      sprache.js   aktuelle Sprache und Übersetzungen   -> beiSprachwechsel(funktion)

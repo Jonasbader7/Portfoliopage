@@ -79,14 +79,14 @@
         data-i18n-alt und data-i18n-aria übersetzen alt-Texte und aria-labels.
     -->
 
-    <a href="#main" class="skip-link" data-i18n="nav.skip">Zum Inhalt springen</a>
+    <a href="#top" class="skip-link" data-i18n="nav.skip">Zum Inhalt springen</a>
 
     <!-- Dünner Balken oben: zeigt, wie weit man gescrollt hat (js/scroll.js) -->
     <div class="scroll-progress" aria-hidden="true"></div>
 
     <!-- ===== Kopfzeile mit Navigation ===== -->
     <header class="site-header">
-        <a href="#top" class="logo">JB</a>
+        <a href="#top" class="logo" aria-label="JB, zum Seitenanfang" data-i18n-aria="nav.home">JB</a>
 
         <!-- Nur auf dem Handy sichtbar: klappt die Navigation auf und zu (js/menu.js) -->
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="hauptnav">
@@ -114,14 +114,14 @@
 
 
     <!-- ===== Einstieg ===== -->
-    <section id="top" class="hero">
+    <section id="top" class="hero" aria-labelledby="hero-name">
         <!-- WebP in zwei Grössen: Handy und Tablet brauchen nur das kleine Bild (sizes wie im CSS) -->
         <img class="hero-foto" src="img/jonas-bader.webp" alt="Porträt von Jonas Bader" data-i18n-alt="hero.alt"
             srcset="img/jonas-bader-360.webp 360w, img/jonas-bader.webp 720w"
             sizes="(min-width: 64em) clamp(16rem, 25vw, 21rem), 6.5rem"
             width="720" height="720" fetchpriority="high">
 
-        <h1>Jonas Bader</h1>
+        <h1 id="hero-name">Jonas Bader</h1>
 
         <p class="hero-role" data-i18n="hero.role">Digital Business &amp; AI · Datenanalyse · Bern</p>
 
@@ -195,37 +195,37 @@
 
                     <ol class="tl-list">
                         <li class="tl-row tl-edu" data-von="2016.583" data-bis="2019.583">
-                            <p class="tl-label"><span class="tl-date">2016–2019</span>
+                            <p class="tl-label"><span class="visually-hidden"><span data-i18n="cv.legendEdu">Ausbildung</span>: </span><span class="tl-date">2016–2019</span>
                                 <span data-i18n="cv.6">Kaufmann EFZ Bank mit Berufsmaturität, Raiffeisen</span></p>
                             <div class="tl-track"><span class="tl-bar"></span></div>
                         </li>
                         <li class="tl-row tl-work" data-von="2019.583" data-bis="2020.583">
-                            <p class="tl-label"><span class="tl-date">2019–2020</span>
+                            <p class="tl-label"><span class="visually-hidden"><span data-i18n="cv.legendWork">Arbeit</span>: </span><span class="tl-date">2019–2020</span>
                                 <span data-i18n="cv.5">Kundenberater und Assistenz Bankleitung, Raiffeisen</span></p>
                             <div class="tl-track"><span class="tl-bar"></span></div>
                         </li>
                         <li class="tl-row tl-edu" data-von="2020.583" data-bis="2021.5">
-                            <p class="tl-label"><span class="tl-date">2020–2021</span>
+                            <p class="tl-label"><span class="visually-hidden"><span data-i18n="cv.legendEdu">Ausbildung</span>: </span><span class="tl-date">2020–2021</span>
                                 <span data-i18n="cv.4">Passerelle, Kollegium St.&nbsp;Michael</span></p>
                             <div class="tl-track"><span class="tl-bar"></span></div>
                         </li>
                         <li class="tl-row tl-side" data-von="2020.667" data-bis="2024.333">
-                            <p class="tl-label"><span class="tl-date">2020–2024</span>
+                            <p class="tl-label"><span class="visually-hidden"><span data-i18n="cv.legendSide">Nebenjob</span>: </span><span class="tl-date">2020–2024</span>
                                 <span data-i18n="cv.7">Verkauf und Bistro, TopShop (neben Passerelle und Studium)</span></p>
                             <div class="tl-track"><span class="tl-bar"></span></div>
                         </li>
                         <li class="tl-row tl-edu" data-von="2021.667" data-bis="2023.083">
-                            <p class="tl-label"><span class="tl-date">2021–2023</span>
+                            <p class="tl-label"><span class="visually-hidden"><span data-i18n="cv.legendEdu">Ausbildung</span>: </span><span class="tl-date">2021–2023</span>
                                 <span data-i18n="cv.3">Physikstudium an der Universität Bern, 3 Semester, Minor Astronomie</span></p>
                             <div class="tl-track"><span class="tl-bar"></span></div>
                         </li>
                         <li class="tl-row tl-work" data-von="2024.5" data-bis="2026.167">
-                            <p class="tl-label"><span class="tl-date">2024–2026</span>
+                            <p class="tl-label"><span class="visually-hidden"><span data-i18n="cv.legendWork">Arbeit</span>: </span><span class="tl-date">2024–2026</span>
                                 <span data-i18n="cv.2">Privatkundenberater, Bank Cler Bern (SAQ-zertifiziert 2025)</span></p>
                             <div class="tl-track"><span class="tl-bar"></span></div>
                         </li>
                         <li class="tl-row tl-edu" data-von="2024.667" data-bis="2028.667">
-                            <p class="tl-label"><span class="tl-date" data-i18n="cv.since">seit 2024</span>
+                            <p class="tl-label"><span class="visually-hidden"><span data-i18n="cv.legendEdu">Ausbildung</span>: </span><span class="tl-date" data-i18n="cv.since">seit 2024</span>
                                 <span data-i18n="cv.1">BSc Digital Business &amp; AI, Berner Fachhochschule</span></p>
                             <div class="tl-track"><span class="tl-bar"></span></div>
                         </li>
@@ -261,7 +261,7 @@
                             </div>
 
                             <p class="project-meta" data-i18n="bors.meta">Teamprojekt BFH, 6 Personen</p>
-                            <h3>GreenRoute</h3>
+                            <h3 id="titel-bors">GreenRoute</h3>
                             <p data-i18n="bors.text">
                                 Passt das Feuerwehrauto durch die Unterführung? GreenRoute berechnet für
                                 Rettungsdienst und Feuerwehr in der Region Bern eine Route, die Breite, Höhe und Gewicht des Fahrzeugs berücksichtigt.
@@ -277,6 +277,13 @@
                                 <li>MapLibre GL</li>
                                 <li data-i18n="tag.geodata">Geodaten</li>
                             </ul>
+
+                            <div class="card-actions">
+                                <button type="button" class="details-toggle" aria-expanded="false"
+                                    data-analytics-event="demo:details_greenroute" aria-controls="details-bors" aria-describedby="titel-bors">Mehr erfahren</button>
+                                <a href="https://jonasbader7.github.io/GreenRoute/" data-i18n="bors.link">Zur Web-App</a>
+                                <a href="https://github.com/Jonasbader7/GreenRoute" data-i18n="link.code">Code auf GitHub</a>
+                            </div>
 
                             <!-- Zusatzinfos: per Knopf auf- und zuklappen (js/projekte.js) -->
                             <div class="project-details" id="details-bors" hidden>
@@ -415,13 +422,6 @@
                                         data-i18n="bors.live">Live-Vorschau hier laden</button>
                                 </div>
                             </div>
-
-                            <div class="card-actions">
-                                <button type="button" class="details-toggle" aria-expanded="false"
-                                    data-analytics-event="demo:details_greenroute" aria-controls="details-bors">Mehr erfahren</button>
-                                <a href="https://jonasbader7.github.io/GreenRoute/" data-i18n="bors.link">Zur Web-App</a>
-                                <a href="https://github.com/Jonasbader7/GreenRoute" data-i18n="link.code">Code auf GitHub</a>
-                            </div>
                         </article>
                     </li>
 
@@ -434,7 +434,7 @@
                             </figure>
 
                             <p class="project-meta" data-i18n="sm.meta">Teamprojekt · Software Engineering</p>
-                            <h3>SplitMate</h3>
+                            <h3 id="titel-splitmate">SplitMate</h3>
                             <p data-i18n="sm.text">
                                 Web-App, mit der eine WG ihre Kosten fair aufteilt: Gruppe erstellen, Ausgaben erfassen,
                                 und die App zeigt, wer wem wie viel schuldet.
@@ -448,6 +448,12 @@
                                 <li>SQLite</li>
                                 <li>GitLab CI/CD</li>
                             </ul>
+
+                            <div class="card-actions">
+                                <button type="button" class="details-toggle" aria-expanded="false"
+                                    data-analytics-event="demo:details_splitmate" aria-controls="details-splitmate" aria-describedby="titel-splitmate">Mehr erfahren</button>
+                                <a href="https://github.com/Jonasbader7/SplitMate" data-i18n="link.code">Code auf GitHub</a>
+                            </div>
 
                             <div class="project-details" id="details-splitmate" hidden>
                                 <figure>
@@ -481,12 +487,6 @@
                                     rechnen und berücksichtigen, für wen eine Ausgabe war.
                                 </p>
                             </div>
-
-                            <div class="card-actions">
-                                <button type="button" class="details-toggle" aria-expanded="false"
-                                    data-analytics-event="demo:details_splitmate" aria-controls="details-splitmate">Mehr erfahren</button>
-                                <a href="https://github.com/Jonasbader7/SplitMate" data-i18n="link.code">Code auf GitHub</a>
-                            </div>
                         </article>
                     </li>
 
@@ -499,7 +499,7 @@
                             </figure>
 
                             <p class="project-meta" data-i18n="r.meta">Gruppenprojekt · Datenmanagement &amp; Datenanalyse</p>
-                            <h3 data-i18n="r.title">Datenanalyse Lebenserwartung (R)</h3>
+                            <h3 id="titel-r" data-i18n="r.title">Datenanalyse Lebenserwartung (R)</h3>
                             <p data-i18n="r.text">
                                 Regressionsmodelle für 100 US-Regionen: Wie hängen Raucheranteil und Einkommen mit der
                                 Lebenserwartung zusammen (Frauen im untersten Einkommensquartil, ab 40 Jahren)?
@@ -512,6 +512,12 @@
                                 <li data-i18n="tag.regression">Regression</li>
                                 <li data-i18n="tag.interaction">Interaktionseffekte</li>
                             </ul>
+
+                            <div class="card-actions">
+                                <button type="button" class="details-toggle" aria-expanded="false"
+                                    data-analytics-event="demo:details_r" aria-controls="details-r" aria-describedby="titel-r">Mehr erfahren</button>
+                                <a href="https://github.com/Jonasbader7/life-expectancy-analysis-r" data-i18n="link.code">Code auf GitHub</a>
+                            </div>
 
                             <div class="project-details" id="details-r" hidden>
                                 <h4 data-i18n="r.resultH">Ergebnis</h4>
@@ -526,12 +532,6 @@
                                     Weil es Beobachtungsdaten sind, zeigt die Analyse einen Zusammenhang, keinen
                                     ursächlichen Effekt.
                                 </p>
-                            </div>
-
-                            <div class="card-actions">
-                                <button type="button" class="details-toggle" aria-expanded="false"
-                                    data-analytics-event="demo:details_r" aria-controls="details-r">Mehr erfahren</button>
-                                <a href="https://github.com/Jonasbader7/life-expectancy-analysis-r" data-i18n="link.code">Code auf GitHub</a>
                             </div>
                         </article>
                     </li>
@@ -747,7 +747,7 @@
                 <figure class="code-chart" id="code-chart" aria-labelledby="code-chart-title">
                     <figcaption class="chart-head">
                         <h3 id="code-chart-title" data-i18n="chart.title">Woraus meine Projekte bestehen</h3>
-                        <p class="chart-meta" aria-live="polite">Daten von GitHub</p>
+                        <p class="chart-meta">Daten von GitHub</p>
                     </figcaption>
                     <ul class="chart-legend" aria-label="Sprache hervorheben" data-i18n-aria="chart.legendAria"></ul>
                     <div class="chart-plot">
@@ -761,6 +761,7 @@
                         <summary data-i18n="chart.table">Daten als Tabelle anzeigen</summary>
                         <div class="table-scroll">
                             <table>
+                                <caption class="visually-hidden" data-i18n="chart.title">Woraus meine Projekte bestehen</caption>
                                 <thead>
                                     <tr>
                                         <th scope="col" data-i18n="chart.colRepo">Projekt</th>
@@ -784,17 +785,18 @@
                     <a href="https://github.com/Jonasbader7">GitHub</a>.
                 </p>
 
-                <!-- novalidate: die Prüfung macht unser JavaScript, damit die Meldungen einheitlich aussehen.
+                <!-- Die Prüfung macht js/formular.js (setzt dann noValidate), damit die Meldungen einheitlich aussehen.
+                     Ohne JavaScript prüft der Browser selbst: required und type="email" halten leere Nachrichten auf.
                      Der Versand läuft über den Dienst Web3Forms (js/formular.js). Ohne JavaScript schickt
                      der Browser das Formular direkt an Web3Forms (action, method="post"); die Eingaben
                      landen so nie als ?name=… in der Adresszeile. -->
                 <form id="kontaktformular" class="contact-form" action="https://api.web3forms.com/submit"
-                    method="post" novalidate>
+                    method="post">
                     <input type="hidden" name="access_key" value="28c9c615-a07b-4a9a-b0ea-83af4ea7c8b8">
                     <input type="hidden" name="subject" value="Neue Nachricht über das Portfolio">
                     <div class="field">
                         <label for="name" data-i18n="form.name">Name</label>
-                        <input type="text" id="name" name="name" autocomplete="name" required
+                        <input type="text" id="name" name="name" autocomplete="name" required minlength="2"
                             aria-describedby="name-fehler">
                         <p class="field-error" id="name-fehler" aria-live="polite"></p>
                     </div>
@@ -808,7 +810,7 @@
 
                     <div class="field field-wide">
                         <label for="nachricht" data-i18n="form.message">Nachricht</label>
-                        <textarea id="nachricht" name="nachricht" rows="5" required
+                        <textarea id="nachricht" name="nachricht" rows="5" required minlength="10"
                             aria-describedby="nachricht-fehler"></textarea>
                         <p class="field-error" id="nachricht-fehler" aria-live="polite"></p>
                     </div>
@@ -864,7 +866,7 @@
     </a>
 
     <footer class="site-footer">
-        <p>&copy; <span id="year"></span> Jonas Bader · <a href="https://github.com/Jonasbader7/Portfoliopage"
+        <p>&copy; <span id="year">2026</span> Jonas Bader · <a href="https://github.com/Jonasbader7/Portfoliopage"
                 data-i18n="footer.code">Code auf GitHub</a></p>
         <!-- Ortszeit in Bern, jede Minute aktualisiert (js/footer.js).
              datetime ist nur ein Platzhalter, damit das leere Element valide ist; js/footer.js setzt Text und Zeit. -->
