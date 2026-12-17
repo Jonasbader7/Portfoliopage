@@ -101,6 +101,59 @@ test("Werdegang wird zur Zeitachse: Jahresachse, Positionen und laufende Station
     }
 });
 
+test("Linie «heute» im Werdegang läuft bei keiner Breite durch einen Text", async ({ page }) => {
+    // Ohne Einblend-Animation: Sonst stehen die Texte noch 18 px tiefer (.reveal) und es zählt nicht das fertige Layout
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("./");
+    const zeitachse = page.locator("#werdegang");
+    await expect(zeitachse).toHaveClass(/is-ready/);
+
+    for (const breite of [320, 412, 768, 1024, 1440]) {
+        await page.setViewportSize({ width: breite, height: 900 });
+        const ergebnis = await zeitachse.evaluate(function (achse) {
+            // Sichtbare Stücke der Linie: am Stück über die Liste (ab Tablet) oder eines pro Spur (Handy)
+            const stuecke = [];
+            const liste = achse.querySelector(".tl-list");
+            const ganzeLinie = getComputedStyle(liste, "::after");
+            if (ganzeLinie.display !== "none") {
+                const rahmen = liste.getBoundingClientRect();
+                stuecke.push({ x: rahmen.left + parseFloat(ganzeLinie.left), oben: rahmen.top, unten: rahmen.bottom });
+            }
+            achse.querySelectorAll(".tl-track").forEach(function (spur) {
+                const stueck = getComputedStyle(spur, "::after");
+                if (stueck.display !== "none") {
+                    const rahmen = spur.getBoundingClientRect();
+                    stuecke.push({
+                        x: rahmen.left + parseFloat(stueck.left),
+                        oben: rahmen.top + parseFloat(stueck.top),
+                        unten: rahmen.bottom - parseFloat(stueck.bottom)
+                    });
+                }
+            });
+
+            // Jede gesetzte Textzeile der Beschriftungen als Rechteck
+            const texte = [];
+            achse.querySelectorAll(".tl-label").forEach(function (beschriftung) {
+                const bereich = document.createRange();
+                bereich.selectNodeContents(beschriftung);
+                texte.push(...bereich.getClientRects());
+            });
+
+            const kreuzungen = [];
+            for (const stueck of stuecke) {
+                for (const text of texte) {
+                    if (stueck.x > text.left && stueck.x < text.right && stueck.oben < text.bottom && stueck.unten > text.top) {
+                        kreuzungen.push(Math.round(stueck.x) + " px");
+                    }
+                }
+            }
+            return { stuecke: stuecke.length, kreuzungen: kreuzungen };
+        });
+        expect(ergebnis.stuecke, breite + " px: Linie sichtbar").toBeGreaterThan(0);
+        expect(ergebnis.kreuzungen, breite + " px: Linie kreuzt Text").toEqual([]);
+    }
+});
+
 test("Tresor entschlüsselt auf Klick und zeigt den letzten Stand von GitHub", async ({ page }) => {
     await page.goto("./");
     const tresor = page.locator("#vault");
