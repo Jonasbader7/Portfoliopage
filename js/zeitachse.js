@@ -17,15 +17,17 @@ export function starteZeitachse() {
         const zeilen = zeitachse.querySelectorAll(".tl-row");
         const heute = alsDezimaljahr(new Date());
 
-        // Achse: vom ersten geraden Jahr vor dem frühesten Beginn bis zum Jahr nach dem spätesten Ende
+        // Achse: vom ersten geraden Jahr vor dem frühesten Beginn bis zum Jahr nach dem spätesten Ende (oder nach heute)
         let fruehester = Infinity;
         let spaetester = -Infinity;
         zeilen.forEach(function (zeile) {
             fruehester = Math.min(fruehester, parseFloat(zeile.dataset.von));
             spaetester = Math.max(spaetester, parseFloat(zeile.dataset.bis));
         });
+        // «heute» muss immer mit etwas Luft auf der Achse liegen, auch wenn alle Stationen schon vorbei sind
+        // (sonst ragte das Etikett ab 2029 über den Rand und die Seite liesse sich seitlich scrollen)
         const achseVon = Math.floor(fruehester / 2) * 2;
-        const achseBis = Math.ceil(spaetester);
+        const achseBis = Math.max(Math.ceil(spaetester), Math.ceil(heute + 1));
 
         zeitachse.style.setProperty("--tl-start", achseVon);
         zeitachse.style.setProperty("--tl-span", achseBis - achseVon);

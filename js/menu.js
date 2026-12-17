@@ -38,6 +38,15 @@ export function starteMenu() {
         }
     });
 
+    // Verlässt der Fokus den Kopf (Tab nach dem letzten Link), schliesst das Menü. Sonst bliebe es offen
+    // und verdeckte genau die Elemente, die jetzt den Fokus haben (WCAG 2.4.11).
+    document.querySelector(".site-header").addEventListener("focusout", function (event) {
+        const ziel = event.relatedTarget;
+        if (nav.classList.contains("is-open") && ziel && !event.currentTarget.contains(ziel)) {
+            setzeMenu(false);
+        }
+    });
+
     // Nach einem Sprachwechsel den (unsichtbaren) Text des Menüknopfs neu setzen
     beiSprachwechsel(function () {
         setzeMenu(nav.classList.contains("is-open"));
