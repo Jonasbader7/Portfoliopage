@@ -22,7 +22,6 @@ const D3_SRI = "sha256-kSERCY6plQOm9JZzYdK73J2/WM+cZ4yOJ+WwLRoH8ME=";
 // stehen als --lang-… im CSS. Alle übrigen Sprachen (z. B. PowerShell, Jinja) zählen als «Andere».
 const SPRACHEN = ["Python", "HTML", "JavaScript", "TypeScript", "Vue", "CSS", "R"];
 const ANDERE = "Andere";
-const HELLE_FARBEN = ["CSS"]; // auf Gelb ist dunkle Schrift besser lesbar als weisse
 
 let d3Status = "wartet";      // "wartet" | "laedt" | "bereit" | "fehler"
 let diagrammAnimiert = false; // nur das erste Zeichnen wird animiert
@@ -56,6 +55,32 @@ function sprachName(schluessel) {
 
 function sprachFarbe(schluessel) {
     return "var(--lang-" + schluessel.toLowerCase() + ")";
+}
+
+// Schrift im Balken: weiss oder fast schwarz, je nachdem, was auf der Farbe des Teils mehr Kontrast hat.
+// WCAG 1.4.3 verlangt 4,5 : 1; mit der jeweils besseren Schrift schafft das jede Farbe, hell und dunkel.
+// (axe prüft Text in SVG nicht, deshalb rechnet das Diagramm selbst.)
+function relativeHelligkeit(hex) {
+    const wert = hex.replace("#", "");
+    const voll = wert.length === 3 ? wert.replace(/./g, "$&$&") : wert;
+    const kanaele = [0, 2, 4].map(function (i) {
+        const c = parseInt(voll.slice(i, i + 2), 16) / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * kanaele[0] + 0.7152 * kanaele[1] + 0.0722 * kanaele[2];
+}
+
+function kontrast(farbeA, farbeB) {
+    const a = relativeHelligkeit(farbeA);
+    const b = relativeHelligkeit(farbeB);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+function brauchtDunkleSchrift(schluessel) {
+    const stil = getComputedStyle(diagramm);
+    const farbe = stil.getPropertyValue("--lang-" + schluessel.toLowerCase()).trim();
+    const tinte = stil.getPropertyValue("--chart-label-hell").trim();
+    return kontrast(farbe, tinte) > kontrast(farbe, "#ffffff");
 }
 
 function formatiereAnteil(anteil) {
@@ -344,11 +369,15 @@ function zeichneBalken(zeilen, schluessel) {
         teile.interrupt().attr("x", teilX).attr("width", teilBreite);
     }
 
+    // Pro Sprache einmal entscheiden, ob weisse oder dunkle Schrift besser lesbar ist
+    const dunkleSchrift = {};
+    schluessel.forEach(function (sprache) { dunkleSchrift[sprache] = brauchtDunkleSchrift(sprache); });
+
     // Anteil im Balken nur, wenn er mit Luft hineinpasst; sonst steht er im Tooltip und in der Tabelle
     const beschriftungen = balken.selectAll("text.chart-label")
         .data(function (zeile) { return zeile.teile; }, function (teil) { return teil.sprache; })
         .join("text")
-        .attr("class", function (teil) { return "chart-label" + (HELLE_FARBEN.includes(teil.sprache) ? " is-hell" : ""); })
+        .attr("class", function (teil) { return "chart-label" + (dunkleSchrift[teil.sprache] ? " is-hell" : ""); })
         .attr("x", function (teil) { return teilX(teil) + 8; })
         .attr("y", BALKEN / 2)
         .attr("dy", "0.35em")
@@ -450,6 +479,12 @@ export function starteDiagramm() {
             if (!event.target.closest || !event.target.closest(".chart-bar")) versteckeTooltip();
         });
 
+        // Escape schliesst den Tooltip, ohne den Fokus zu verschieben (WCAG 1.4.13: zusätzliche Inhalte
+        // müssen sich wegklicken lassen, sonst verdecken sie Legende und Nachbarbalken)
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") versteckeTooltip();
+        });
+
         // D3 erst laden, wenn das Diagramm weniger als 400 px vom Sichtfeld entfernt ist
         if ("IntersectionObserver" in window) {
             const d3Beobachter = new IntersectionObserver(function (eintraege) {
@@ -471,6 +506,28 @@ export function starteDiagramm() {
                 if (d3Status === "bereit" && breite !== letzteBreite) zeichneSprachDiagramm();
             }).observe(diagramm.querySelector(".chart-plot"));
         }
+    }
+
+    // Drucken: Statt der Balken steht die Tabelle auf dem Papier (styles.css, @media print).
+    // Sie wird dafür aufgeklappt und danach wieder in den vorherigen Zustand gebracht.
+    if (diagramm) {
+        const tabelle = diagramm.querySelector(".chart-table");
+        let warOffen = tabelle.open;
+        window.addEventListener("beforeprint", function () {
+            warOffen = tabelle.open;
+            tabelle.open = true;
+        });
+        window.addEventListener("afterprint", function () {
+            tabelle.open = warOffen;
+        });
+    }
+
+    // Wechselt das Gerät zwischen hell und dunkel, ändern sich die Farben: Schrift im Balken neu wählen
+    const dunklerModus = window.matchMedia("(prefers-color-scheme: dark)");
+    if (diagramm && dunklerModus.addEventListener) {
+        dunklerModus.addEventListener("change", function () {
+            if (d3Status === "bereit") zeichneSprachDiagramm();
+        });
     }
 
     beiGithubDaten(zeichneSprachDiagramm);

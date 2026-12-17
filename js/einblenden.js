@@ -29,8 +29,10 @@ function blendeInhalteEin() {
             });
         }, { rootMargin: "0px 0px -8% 0px" });
 
+        // «#profile > p»: nur die Absätze von «Über mich», nicht die Beschriftungen in der Zeitachse,
+        // die schon mit der ganzen Zeitachse einblenden (sonst rutschten sie getrennt von ihren Balken)
         const kandidaten = document.querySelectorAll(
-            "main > section > h2, #profile p, .about-subtitle, .project-card, .section-label, .work-item, .vault, .timeline, .section-intro, .skill-card, .code-chart, .sidebar, .contact-form"
+            "main > section > h2, #profile > p, .about-subtitle, .project-card, .section-label, .work-item, .vault, .timeline, .section-intro, .skill-card, .code-chart, .sidebar, .contact-form"
         );
         kandidaten.forEach(function (el) {
             // Was schon sichtbar ist, bleibt sichtbar (kein Aufblitzen beim Laden)
