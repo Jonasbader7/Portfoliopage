@@ -96,7 +96,7 @@ Auswerten: `pwsh analytics/backend/dashboard-windows.ps1` (Zähler der letzten 3
 - Weltweit: Land, Region und (sofern bestimmbar) ungefähre Stadt; für die Schweiz auch Kantone über die Geo-IP-Region
 - Gerätetyp und Browser-Kategorie
 - Separate technische Sicherheitsprotokolle mit IP-Adresse bei `pageview`, **nicht** mit Klickdetails verknüpft
-- Kein Cookie-Banner, keine Cookies, kein Local Storage, keine individuellen Besuchskennungen, kein Fingerprinting, kein Tracking von Routen/Suchadressen/Formulareingaben
+- Kein Cookie-Banner, keine Cookies; Local Storage nur für den Merker «nicht zählen»; keine individuellen Besuchskennungen, kein Fingerprinting, kein Tracking von Routen/Suchadressen/Formulareingaben
 - GPC und DNT werden respektiert
 - SQL-Aggregate: bis 180 Tage; Sicherheitslogs: max. 90 Tage (tägliche Cron-Löschung)
 - Aussage: Die Zahlen sind **Aufrufe/Events, keine eindeutig identifizierten Personen**. Die Zeit ist nur eine Annäherung.
@@ -134,7 +134,7 @@ Die `/admin/summary`-Antwort enthält `totals`, `countries`, `regions`, `devices
 
 Für die Schweiz kann man im Feld `regions` nach `country === "CH"` filtern. Stadt/Kanton sind IP-basierte Näherungen, keine exakten Aufenthaltsorte.
 
-Die API erfordert einen geheimen Bearer-Token. Empfehlenswert sind zusätzlich Cloudflare Access vor `/admin/*`, MFA und Beschränkung der Zugriffe. Sicherheitslogs nicht zu Marketingzwecken oder zur Zuordnung von Personennamen verwenden.
+Die API erfordert einen geheimen Bearer-Token. Empfehlenswert sind zusätzlich Cloudflare Access vor `/admin/*`, MFA und Beschränkung der Zugriffe. Sicherheitslogs nicht zu Marketingzwecken oder zur Zuordnung von Personennamen verwenden. Der `Origin`-Check bei `/collect` ist keine Anmeldung: Wer den Header selbst setzt, kann Meldungen schicken und die Zahlen verfälschen.
 
 ## Grenzen
 
