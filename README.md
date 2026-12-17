@@ -176,10 +176,7 @@ Mit installiertem Microsoft Edge geht es ohne Browser-Download: `PW_CHANNEL=msed
 
 ## KI-Einsatz
 
-Diese Seite ist zum grössten Teil mit Hilfe von KI entstanden, mit Claude Code (Anthropic).
-
-- **Von der KI** stammt der grösste Teil des Codes (HTML, CSS, JavaScript, Tests, Statistik-Backend) und der grösste Teil dieser README. Commits, an denen Claude mitgeschrieben hat, tragen in der Nachricht die Zeile `Co-Authored-By: Claude …`.
-- **Von mir** stammen die gezeigten Projekte, die Angaben zu meinem Werdegang, die Vorgaben, was die Seite zeigen und können soll, und der Entscheid, was übernommen und veröffentlicht wird.
+Diese Seite ist mit Hilfe von KI entstanden (Claude Code von Anthropic). Die gezeigten Projekte und die Angaben zu meinem Werdegang stammen von mir.
 
 ## Bekannte Grenzen
 
