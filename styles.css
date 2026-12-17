@@ -1714,6 +1714,33 @@ main > section > h2::before {
     font-weight: 550;
 }
 
+/* Die letzte Spalte steht rechtsbündig am Rand, Abstand rechts braucht sie nicht */
+.chart-table :is(th, td):last-child {
+    padding-right: 0;
+}
+
+/* Zahl und Einheit («1,1 MB», «< 1 %») nie auf zwei Zeilen */
+.chart-table .num {
+    white-space: nowrap;
+}
+
+/* Schmale Handys (bis 384 px, z. B. 320 und 360 px): Die Tabelle passt ohne eigenen
+   seitlichen Bildlauf in die Karte, auch mit langen Namen wie «life-expectancy-analysis-r» */
+@media (max-width: 24em) {
+    .code-chart {
+        padding: 1.25rem 1rem;
+    }
+
+    .chart-table table {
+        font-size: 0.75rem;
+    }
+
+    .chart-table th,
+    .chart-table td {
+        padding-right: 0.5rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .chart-skeleton span {
         animation: none;
