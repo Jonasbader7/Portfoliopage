@@ -127,7 +127,8 @@
 
         <p class="hero-intro" data-i18n="hero.intro">
             Nach der Banklehre und drei Semestern Physik studiere ich heute Digital Business &amp; AI an der BFH.
-            Mit Daten untersuche ich, wie Einkommen und Lebenserwartung zusammenhängen und wo ein Feuerwehrauto durchkommt.
+            Mit Daten untersuche ich, wie Rauchen und Einkommen mit der Lebenserwartung zusammenhängen und wo ein
+            Feuerwehrauto durchkommt.
         </p>
 
         <div class="hero-actions">
@@ -292,8 +293,8 @@
                                         <img src="img/greenroute-s1-liebewil.webp" data-i18n-alt="bors.routeAlt"
                                             alt="GreenRoute-Web-App, Beispiel Unterführung Liebewil: Auto-Route türkis durch die Unterführung, Route der grossen Feuerwehr grün als Umweg, links die Fahrzeiten"
                                             width="800" height="500" loading="lazy" decoding="async">
-                                        <figcaption data-i18n="bors.routeCap">Beispiel Unterführung Liebewil (3,50&nbsp;m): Der Wasserwerfer
-                                            ist 3,66&nbsp;m hoch. GreenRoute schickt ihn von Anfang an auf den Umweg (grün) statt wie das
+                                        <figcaption data-i18n="bors.routeCap">Beispiel Unterführung Liebewil (3,50&nbsp;m): Das grosse
+                                            Feuerwehrfahrzeug ist 3,66&nbsp;m hoch. GreenRoute schickt es von Anfang an auf den Umweg (grün) statt wie das
                                             Auto (türkis) zur Unterführung.</figcaption>
                                     </figure>
                                     <figure>
@@ -301,7 +302,7 @@
                                             alt="Gesamtes GreenRoute-Strassennetz, eingefärbt nach Zustand für das grosse Feuerwehrfahrzeug"
                                             width="1200" height="750" loading="lazy" decoding="async">
                                         <figcaption data-i18n="bors.netCap">Das ganze Netz für die grosse Feuerwehr:
-                                            grün validiert, gelb unvalidiert, rot gesperrt.</figcaption>
+                                            grün validiert, gelb ungeklärt, rot gesperrt.</figcaption>
                                     </figure>
                                 </div>
 
@@ -392,11 +393,11 @@
                                         <h4 data-i18n="bors.s3h">Wie GreenRoute es löst</h4>
                                         <p data-i18n="bors.s3p">Ich messe die Breite aus der amtlichen Vermessung mit Querprofilen
                                             und ziehe pro Strassenrand eine Messtoleranz ab. Jede Strasse erhält pro Fahrzeug
-                                            einen von drei Zuständen: validiert, unvalidiert oder gesperrt. Geroutet wird
+                                            einen von drei Zuständen: validiert, ungeklärt oder gesperrt. Geroutet wird
                                             zuerst nur über validierte Strassen. Dazu kommen Höhen- und Gewichtsgrenzen, enge Kurven
                                             und die Baustellen der Stadt Bern.</p>
                                         <p data-i18n="bors.s3p2"><strong>Eine Entscheidung dabei:</strong> lieber eine Strasse als
-                                            «unvalidiert» markieren als falsche Sicherheit versprechen. Gibt es keinen validierten
+                                            «ungeklärt» markieren als falsche Sicherheit versprechen. Gibt es keinen validierten
                                             Weg, zeigt GreenRoute eine Ausweichroute, kennzeichnet sie und rechnet unsichere Abschnitte
                                             mit doppelter Zeit.</p>
                                     </li>
@@ -433,10 +434,10 @@
                                     width="728" height="425" loading="lazy" decoding="async">
                             </figure>
 
-                            <p class="project-meta" data-i18n="sm.meta">Teamprojekt · Software Engineering</p>
+                            <p class="project-meta" data-i18n="sm.meta">Teamprojekt · Software Engineering · 4 Personen</p>
                             <h3 id="titel-splitmate">SplitMate</h3>
                             <p data-i18n="sm.text">
-                                Web-App, mit der eine WG ihre Kosten fair aufteilt: Gruppe erstellen, Ausgaben erfassen,
+                                Studienprototyp einer Web-App, mit der eine WG ihre Kosten fair aufteilt: Gruppe erstellen, Ausgaben erfassen,
                                 und die App zeigt, wer wem wie viel schuldet.
                             </p>
                             <p class="project-role" data-i18n="sm.role"><strong>Mein Teil:</strong> Schuldenberechnung im
@@ -498,11 +499,12 @@
                                     width="1400" height="900" loading="lazy" decoding="async">
                             </figure>
 
-                            <p class="project-meta" data-i18n="r.meta">Gruppenprojekt · Datenmanagement &amp; Datenanalyse</p>
+                            <p class="project-meta" data-i18n="r.meta">Teamprojekt · Datenmanagement &amp; Datenanalyse · 4 Personen</p>
                             <h3 id="titel-r" data-i18n="r.title">Datenanalyse Lebenserwartung (R)</h3>
                             <p data-i18n="r.text">
                                 Regressionsmodelle für 100 US-Regionen: Wie hängen Raucheranteil und Einkommen mit der
-                                Lebenserwartung zusammen (Frauen im untersten Einkommensquartil, ab 40 Jahren)?
+                                Lebenserwartung zusammen (mit 40 Jahren, Frauen im untersten
+                                Einkommensquartil)?
                                 Reproduzierbar in R.
                             </p>
                             <p class="project-role" data-i18n="r.role"><strong>Mein Teil:</strong> die Analyse.</p>
@@ -523,9 +525,9 @@
                                 <h4 data-i18n="r.resultH">Ergebnis</h4>
                                 <p data-i18n="r.result">
                                     Ein um 10 Prozentpunkte höherer Raucheranteil geht mit einer um rund 1,25 Jahre tieferen
-                                    Lebenserwartung einher. In Regionen mit überdurchschnittlichem Einkommen ist der
+                                    Lebenserwartung einher. Einkommen allein erklärt zusätzlich nichts (p = 0,73). In Regionen mit überdurchschnittlichem Einkommen ist der
                                     Zusammenhang etwa doppelt so steil (−1,7 statt −0,9 Jahre, Interaktion p = 0,005).
-                                    Das Modell erklärt 46&nbsp;% der Streuung (R² = 0,46); geprüft habe ich es mit einer
+                                    Das Modell mit dieser Interaktion erklärt 46&nbsp;% der Streuung (R² = 0,46); geprüft habe ich es mit einer
                                     Residuendiagnostik.
                                 </p>
                                 <p data-i18n="r.limit">
@@ -566,7 +568,7 @@
                             <li class="is-done" data-i18n="vault.s2">Positionen den Unternehmen zuordnen (ISIN, LEI)</li>
                             <li class="is-done" data-i18n="vault.s3">Belegstatus pro Kriterium, mit Quelle und Datum</li>
                             <li class="is-now" data-i18n="vault.s4">Pilot mit echten Fonds</li>
-                            <li data-i18n="vault.s5">Veröffentlichung</li>
+                            <li data-i18n="vault.s5">Veröffentlichung mit echten Daten</li>
                         </ol>
                         <ul class="tag-list">
                             <li>Python</li>
@@ -586,6 +588,7 @@
                             </svg>
                             <span class="vault-toggle-text">Entschlüsseln</span>
                         </button>
+                        <a href="https://jonasbader7.github.io/Projekt-Transparenz/" data-i18n="vault.demo">Demo mit fiktiven Daten</a>
                         <a href="https://github.com/Jonasbader7/Projekt-Transparenz" data-i18n="vault.code">Fortschritt auf GitHub</a>
                         <p class="vault-heartbeat" hidden></p>
                     </div>
@@ -628,7 +631,7 @@
                             <h4>Unia AI Assistant</h4>
                             <p data-i18n="unia.text">
                                 Konzept für einen KI-Assistenten, der Unterlagen für die Arbeitslosenkasse erkennt,
-                                auf Vollständigkeit prüft und weiterleitet.
+                                auf Vollständigkeit prüft und weiterleitet. Eine Studienarbeit, kein Auftrag von Unia.
                             </p>
                             <p class="project-role" data-i18n="unia.role"><strong>Mein Teil:</strong> IT-Architektur
                                 (Cloud, APIs, Sicherheit) und Digitalstrategie (KPIs, Roadmap).</p>
@@ -643,7 +646,7 @@
                         <div>
                             <h4>2sports</h4>
                             <p data-i18n="two.text">
-                                Anforderungen an eine App, mit der man spontan Sportpartner:innen in der Nähe findet.
+                                Anforderungen an eine App, mit der man spontan Sportpartnerinnen und -partner in der Nähe findet.
                             </p>
                             <p class="project-role" data-i18n="two.role"><strong>Mein Teil:</strong> Variantenübersicht,
                                 Detailanforderungen und Stakeholderliste.</p>
@@ -657,8 +660,8 @@
                         <p class="project-meta" data-i18n="tc.meta">Servicekonzept</p>
                         <div>
                             <h4>TrainCast</h4>
-                            <p data-i18n="tc.text">Servicekonzept, das Trainings automatisch in freie Kalenderlücken und
-                                trockenes Wetter plant.</p>
+                            <p data-i18n="tc.text">Servicekonzept, das Trainings mit Kalender und Wetter
+                                abgleicht und bei Regen oder Terminkonflikten andere Zeitfenster vorschlägt.</p>
                             <p class="project-role" data-i18n="tc.role"><strong>Einzelarbeit:</strong> User Journey,
                                 Personas und Value Proposition.</p>
                             <a class="work-link"
@@ -867,7 +870,7 @@
 
     <footer class="site-footer">
         <p>&copy; <span id="year">2026</span> Jonas Bader · <a href="https://github.com/Jonasbader7/Portfoliopage"
-                data-i18n="footer.code">Code auf GitHub</a></p>
+                data-i18n="footer.code">Code dieser Seite</a></p>
         <!-- Ortszeit in Bern, jede Minute aktualisiert (js/footer.js).
              datetime ist nur ein Platzhalter, damit das leere Element valide ist; js/footer.js setzt Text und Zeit. -->
         <p class="footer-ort flag-ch"><span class="visually-hidden" data-i18n="footer.localTime">Ortszeit</span>
