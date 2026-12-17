@@ -2,7 +2,7 @@
 // passt auf schmale Handys und bleibt ohne JavaScript lesbar.
 const { test, expect } = require("@playwright/test");
 const AxeBuilder = require("@axe-core/playwright").default;
-const { attrappen, sammleFehler } = require("./hilfen");
+const { attrappen, sammleFehler, REPO_LISTE } = require("./hilfen");
 
 test("lädt ohne Fehler und ohne Verstoss gegen die Content Security Policy", async ({ page }) => {
     const fehler = await sammleFehler(page);
@@ -89,6 +89,54 @@ test("hat auch auf einem 320 px schmalen Handy keinen seitlichen Bildlauf", asyn
     });
     expect(breiten.inhalt).toBeLessThanOrEqual(breiten.fenster);
 });
+
+// Die Datentabelle unter dem Diagramm darf auf schmalen Handys keine eigene Scrollleiste brauchen.
+// Ein zusätzliches Repository mit dem längsten echten Namen macht die erste Spalte so breit wie live.
+for (const breite of [320, 360, 375]) {
+    test(`Datentabelle passt bei ${breite} px ohne eigene Scrollleiste in die Karte`, async ({ page }) => {
+        await page.setViewportSize({ width: breite, height: 700 });
+        await attrappen(page);
+        const cors = { "Access-Control-Allow-Origin": "*" };
+        const langerName = "life-expectancy-analysis-r";
+        // Später angemeldete Routen haben Vorrang vor denen aus attrappen()
+        await page.route(REPO_LISTE + "&page=2", function (route) {
+            return route.fulfill({
+                headers: cors,
+                json: [{
+                    name: langerName,
+                    fork: false,
+                    language: "R",
+                    html_url: "https://github.com/Jonasbader7/" + langerName,
+                    pushed_at: "2026-11-25T10:00:00Z",
+                    languages_url: "https://api.github.com/repos/Jonasbader7/" + langerName + "/languages"
+                }]
+            });
+        });
+        await page.route("https://api.github.com/repos/Jonasbader7/" + langerName + "/languages", function (route) {
+            return route.fulfill({ headers: cors, json: { R: 18000, PowerShell: 1100000 } });
+        });
+        await page.goto("./");
+
+        await page.locator("#code-chart").scrollIntoViewIfNeeded();
+        await expect(page.locator("#code-chart .chart-table tbody th").filter({ hasText: langerName })).toHaveCount(1);
+        await page.locator("#code-chart .chart-table summary").click();
+
+        const tabelle = await page.locator("#code-chart .table-scroll").evaluate(function (element) {
+            return { inhalt: element.scrollWidth, box: element.clientWidth };
+        });
+        expect(tabelle.inhalt).toBeLessThanOrEqual(tabelle.box);
+
+        // Grösse und Anteil bleiben auf einer Zeile («1,1 MB», nicht «1,1» über «MB»)
+        const umgebrochen = await page.locator("#code-chart .chart-table td.num").evaluateAll(function (zellen) {
+            return zellen.filter(function (zelle) {
+                const bereich = document.createRange();
+                bereich.selectNodeContents(zelle);
+                return bereich.getClientRects().length > 1;
+            }).map(function (zelle) { return zelle.textContent; });
+        });
+        expect(umgebrochen).toEqual([]);
+    });
+}
 
 test.describe("ohne JavaScript", function () {
     test.use({ javaScriptEnabled: false });
